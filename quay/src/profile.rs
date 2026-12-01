@@ -1,10 +1,16 @@
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
 use serde::Deserialize;
 
 use crate::error::QuayError;
-use crate::types::ActionKind;
+use crate::types::{ActionKind, Threshold};
+
+pub const ALPHA_STABLE_CHANNELS: &str = "stable-channels";
+pub const KNOWN_ALPHA_FEATURES: &[&str] = &[ALPHA_STABLE_CHANNELS];
+/// Reserved for the Stable Channels door until a dollar rail is activated.
+pub const UNIT_USD: &str = "usd";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CrosswalkEntry {
@@ -19,6 +25,10 @@ pub struct Profile {
     pub require_vendor_decision_id: bool,
     pub allowed_kinds: Vec<ActionKind>,
     pub connectors: Vec<String>,
+    pub destinations: Vec<String>,
+    pub units: Vec<String>,
+    pub alpha_features: Vec<String>,
+    pub thresholds: Vec<Threshold>,
     pub crosswalk: Vec<CrosswalkEntry>,
 }
 
@@ -31,9 +41,24 @@ struct ProfileFile {
     allowed_kinds: Vec<ActionKind>,
     connectors: Vec<String>,
     #[serde(default)]
+    destinations: Vec<String>,
+    #[serde(default)]
+    units: Vec<String>,
+    #[serde(default)]
+    alpha_features: Vec<String>,
+    #[serde(default)]
+    thresholds: Vec<ThresholdFile>,
+    #[serde(default)]
     attestation: bool,
     #[serde(default)]
     crosswalk: Vec<CrosswalkFile>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ThresholdFile {
+    unit: String,
+    amount_minor: u64,
 }
 
 #[derive(Debug, Deserialize)]
@@ -53,12 +78,83 @@ impl Profile {
         if file.name.trim().is_empty() {
             return Err(QuayError::Profile("name is empty".to_string()));
         }
+
+        unique("destinations", &file.destinations)?;
+        for name in &file.destinations {
+            if !is_destination_name(name) {
+                return Err(QuayError::Profile(format!(
+                    "destination `{name}` must be a kebab-case name of two or more words, at most 32 characters. Addresses and invoices are not destinations."
+                )));
+            }
+        }
+
+        unique("alpha_features", &file.alpha_features)?;
+        for feature in &file.alpha_features {
+            if !KNOWN_ALPHA_FEATURES.contains(&feature.as_str()) {
+                return Err(QuayError::Profile(format!(
+                    "alpha feature `{feature}` is not known"
+                )));
+            }
+        }
+
+        unique("units", &file.units)?;
+        for unit in &file.units {
+            if !is_unit_name(unit) {
+                return Err(QuayError::Profile(format!(
+                    "unit `{unit}` must be 2 to 8 lowercase letters"
+                )));
+            }
+            if unit == UNIT_USD
+                && !file
+                    .alpha_features
+                    .iter()
+                    .any(|feature| feature == ALPHA_STABLE_CHANNELS)
+            {
+                return Err(QuayError::Profile(format!(
+                    "unit `{UNIT_USD}` is reserved for the `{ALPHA_STABLE_CHANNELS}` alpha feature"
+                )));
+            }
+        }
+
+        let mut threshold_units = BTreeSet::new();
+        for threshold in &file.thresholds {
+            if !file.units.contains(&threshold.unit) {
+                return Err(QuayError::Profile(format!(
+                    "threshold unit `{}` is not in units",
+                    threshold.unit
+                )));
+            }
+            if threshold.amount_minor == 0 {
+                return Err(QuayError::Profile(format!(
+                    "threshold for `{}` must be greater than zero",
+                    threshold.unit
+                )));
+            }
+            if !threshold_units.insert(threshold.unit.clone()) {
+                return Err(QuayError::Profile(format!(
+                    "unit `{}` has more than one threshold",
+                    threshold.unit
+                )));
+            }
+        }
+
         Ok(Self {
             name: file.name,
             mask_member_data: file.mask_member_data,
             require_vendor_decision_id: file.require_vendor_decision_id,
             allowed_kinds: file.allowed_kinds,
             connectors: file.connectors,
+            destinations: file.destinations,
+            units: file.units,
+            alpha_features: file.alpha_features,
+            thresholds: file
+                .thresholds
+                .into_iter()
+                .map(|threshold| Threshold {
+                    unit: threshold.unit,
+                    amount_minor: threshold.amount_minor,
+                })
+                .collect(),
             crosswalk: file
                 .crosswalk
                 .into_iter()
@@ -73,5 +169,81 @@ impl Profile {
     pub fn load(path: impl AsRef<Path>) -> Result<Self, QuayError> {
         let text = fs::read_to_string(path.as_ref())?;
         Self::from_toml_str(&text)
+    }
+
+    pub fn alpha_enabled(&self, feature: &str) -> bool {
+        self.alpha_features.iter().any(|enabled| enabled == feature)
+    }
+
+    pub fn threshold_for(&self, unit: &str) -> Option<u64> {
+        self.thresholds
+            .iter()
+            .find(|threshold| threshold.unit == unit)
+            .map(|threshold| threshold.amount_minor)
+    }
+}
+
+/// Kebab-case with at least two words, so a Bitcoin address, a Lightning
+/// invoice, or an offer can never pass as a destination name.
+pub fn is_destination_name(name: &str) -> bool {
+    if name.is_empty() || name.len() > 32 {
+        return false;
+    }
+    let mut words = name.split('-');
+    let Some(first) = words.next() else {
+        return false;
+    };
+    let starts_with_letter = first
+        .chars()
+        .next()
+        .is_some_and(|ch| ch.is_ascii_lowercase());
+    let word_ok = |word: &str| {
+        !word.is_empty()
+            && word
+                .chars()
+                .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit())
+    };
+    let rest: Vec<&str> = words.collect();
+    starts_with_letter && word_ok(first) && !rest.is_empty() && rest.iter().all(|w| word_ok(w))
+}
+
+pub fn is_unit_name(unit: &str) -> bool {
+    (2..=8).contains(&unit.len()) && unit.chars().all(|ch| ch.is_ascii_lowercase())
+}
+
+fn unique(field: &str, values: &[String]) -> Result<(), QuayError> {
+    let mut seen = BTreeSet::new();
+    for value in values {
+        if !seen.insert(value.as_str()) {
+            return Err(QuayError::Profile(format!(
+                "`{value}` appears more than once in {field}"
+            )));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn destination_names_exclude_addresses_and_invoices() {
+        assert!(is_destination_name("till-onchain"));
+        assert!(is_destination_name("vault-reserve-2"));
+        for bad in [
+            "till",
+            "bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080",
+            "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
+            "lnbcrt10u1pjexample",
+            "mzBc4XEFSdzCDcTxAgf6EZXgsZWpztRhef",
+            "Till-Onchain",
+            "-till",
+            "till-",
+            "till--vault",
+            "2till-vault",
+        ] {
+            assert!(!is_destination_name(bad), "{bad} should be refused");
+        }
     }
 }

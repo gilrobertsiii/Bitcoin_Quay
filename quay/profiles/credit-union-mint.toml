@@ -1,0 +1,56 @@
+# Lab profile for the enclosed mint in mint/. Regtest and signet only.
+# This describes control design. It is not a certification.
+name = "credit-union-mint"
+mask_member_data = true
+require_vendor_decision_id = true
+allowed_kinds = [
+    "integration",
+    "vault_rebalance",
+    "till_sweep",
+    "keyset_rotation",
+    "issuance_halt",
+    "issuance_resume",
+    "threshold_release",
+]
+connectors = [
+    "core-query",
+    "sanctions-vendor",
+    "processor-decision",
+    "cdk-mint",
+    "ldk-lightning",
+    "bdk-onchain",
+    "bitvault-vault",
+    "descriptor-vault",
+]
+# Treasury moves name one of these. The mint config maps each name to an
+# address it controls; an intent can never carry a raw address or invoice.
+destinations = ["till-onchain", "vault-reserve"]
+units = ["sat"]
+# Known set: ["stable-channels"]. Unknown names are rejected at load.
+alpha_features = []
+attestation = false
+
+# Operations above this amount wait for a Compliance-decided threshold release.
+[[thresholds]]
+unit = "sat"
+amount_minor = 5_000_000
+
+[[crosswalk]]
+control = "dual-control"
+criteria = "A second person decides every treasury intent. The maker cannot decide it. Only Compliance decides a threshold release."
+
+[[crosswalk]]
+control = "evidence-log"
+criteria = "Every create, decision, outcome, and auditor observation appends a hash-chained event. The first event chains from a hash of the profile's allowlists."
+
+[[crosswalk]]
+control = "named-destinations"
+criteria = "Vault rebalances and till sweeps name a destination from the profile. A raw address or invoice is refused."
+
+[[crosswalk]]
+control = "issuance-halt"
+criteria = "The auditor halts issuance when notes outstanding exceed backing. Only an approved issuance-resume intent reopens it."
+
+[[crosswalk]]
+control = "keyset-rotation"
+criteria = "The mint rotates a keyset only when an approved keyset-rotation intent names it."

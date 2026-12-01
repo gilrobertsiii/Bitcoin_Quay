@@ -4,6 +4,12 @@ mod profile;
 mod types;
 
 pub use error::QuayError;
-pub use ledger::{Ledger, actor, export_command};
-pub use profile::{CrosswalkEntry, Profile};
-pub use types::{ActionKind, Actor, Decision, EvidenceEvent, Intent, IntentRequest, Role, Status};
+pub use ledger::{Ledger, actor, approvals_command, export_command, run_command, verify_command};
+pub use profile::{
+    ALPHA_STABLE_CHANNELS, CrosswalkEntry, KNOWN_ALPHA_FEATURES, Profile, UNIT_USD,
+    is_destination_name, is_unit_name,
+};
+pub use types::{
+    ActionKind, Actor, Decision, EvidenceEvent, GovernedRequest, Intent, IntentRequest, Outcome,
+    Role, Shape, Status, Threshold, VerifyReport,
+};

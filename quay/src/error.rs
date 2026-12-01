@@ -1,11 +1,13 @@
 use std::fmt::{self, Display};
 
-use crate::types::{ActionKind, Role};
+use crate::types::{ActionKind, Role, Status};
 
 #[derive(Debug)]
 pub enum QuayError {
     RoleCannotCreate(Role),
     RoleCannotDecide(Role),
+    RoleCannotRecord(Role),
+    ComplianceDecides(ActionKind),
     SelfApproval,
     UnknownConnector(String),
     MissingConnector,
@@ -13,9 +15,29 @@ pub enum QuayError {
     MemberDataRefused,
     ForbiddenAction(ActionKind),
     KindNotAllowed(ActionKind),
+    AlphaFeatureDisabled(&'static str),
+    MissingField {
+        kind: ActionKind,
+        field: &'static str,
+    },
+    UnexpectedField {
+        kind: ActionKind,
+        field: &'static str,
+    },
+    UnknownDestination(String),
+    UnknownUnit(String),
+    InvalidAmount,
+    InvalidSubject(String),
+    InvalidObservation(String),
     IntentNotFound(String),
     AlreadyDecided(String),
+    NotApproved {
+        intent_id: String,
+        status: Status,
+    },
+    MissingOutcomeRef,
     AttestationClaim,
+    Tampered(String),
     Profile(String),
     Ledger(String),
     Io(std::io::Error),
@@ -32,6 +54,13 @@ impl Display for QuayError {
                 f,
                 "Deciding an intent requires the Checker or Compliance role. This actor is {role}."
             ),
+            QuayError::RoleCannotRecord(role) => write!(
+                f,
+                "Recording an outcome or observation requires the Service role. This actor is {role}."
+            ),
+            QuayError::ComplianceDecides(kind) => {
+                write!(f, "Only the Compliance role can decide `{kind}` intents.")
+            }
             QuayError::SelfApproval => {
                 write!(f, "The maker of an intent cannot decide it.")
             }
@@ -39,7 +68,7 @@ impl Display for QuayError {
                 write!(f, "Connector `{name}` is outside the allowlist.")
             }
             QuayError::MissingConnector => {
-                write!(f, "An integration intent needs a connector name.")
+                write!(f, "This intent needs a connector name.")
             }
             QuayError::MissingVendorDecisionId => {
                 write!(f, "This profile requires a vendor decision id.")
@@ -53,12 +82,47 @@ impl Display for QuayError {
             QuayError::KindNotAllowed(kind) => {
                 write!(f, "The loaded profile does not allow action `{kind}`.")
             }
+            QuayError::AlphaFeatureDisabled(feature) => write!(
+                f,
+                "Alpha feature `{feature}` is not enabled in the loaded profile."
+            ),
+            QuayError::MissingField { kind, field } => {
+                write!(f, "A `{kind}` intent needs `{field}`.")
+            }
+            QuayError::UnexpectedField { kind, field } => {
+                write!(f, "A `{kind}` intent does not take `{field}`.")
+            }
+            QuayError::UnknownDestination(name) => write!(
+                f,
+                "Destination `{name}` is not a named destination in the loaded profile."
+            ),
+            QuayError::UnknownUnit(unit) => {
+                write!(f, "Unit `{unit}` is not in the loaded profile.")
+            }
+            QuayError::InvalidAmount => write!(f, "The amount must be greater than zero."),
+            QuayError::InvalidSubject(subject) => write!(
+                f,
+                "Subject `{subject}` must be 1 to 64 characters of letters, digits, `.`, `_`, `:`, or `-`."
+            ),
+            QuayError::InvalidObservation(kind) => write!(
+                f,
+                "Observation kind `{kind}` must look like `audit.<name>`, `mint.<name>`, or `vault.<name>`."
+            ),
             QuayError::IntentNotFound(id) => write!(f, "Intent `{id}` is not in this ledger."),
             QuayError::AlreadyDecided(id) => write!(f, "Intent `{id}` already has a decision."),
+            QuayError::NotApproved { intent_id, status } => write!(
+                f,
+                "Intent `{intent_id}` is {status:?}. Only an approved intent can record an outcome."
+            ),
+            QuayError::MissingOutcomeRef => write!(
+                f,
+                "An executed outcome needs a reference such as a txid, quote id, or keyset id."
+            ),
             QuayError::AttestationClaim => write!(
                 f,
                 "A profile cannot claim a certification. Set attestation to false or omit it."
             ),
+            QuayError::Tampered(message) => write!(f, "Evidence does not verify: {message}"),
             QuayError::Profile(message) => write!(f, "Profile could not be loaded: {message}"),
             QuayError::Ledger(message) => write!(f, "Ledger could not be read: {message}"),
             QuayError::Io(err) => write!(f, "Ledger file could not be read: {err}"),
