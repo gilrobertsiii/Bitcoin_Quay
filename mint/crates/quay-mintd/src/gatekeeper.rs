@@ -57,6 +57,10 @@ pub enum Refusal {
     MethodNotAllowed {
         method: String,
     },
+    AlphaInactive {
+        feature: String,
+        unit: String,
+    },
     BatchRefused,
     BadRequest {
         detail: String,
@@ -76,7 +80,9 @@ impl Refusal {
             | Refusal::NoApprovedMovement { .. }
             | Refusal::WrongDestination { .. }
             | Refusal::ThresholdHold { .. } => StatusCode::FORBIDDEN,
-            Refusal::Halted { .. } => StatusCode::SERVICE_UNAVAILABLE,
+            Refusal::Halted { .. } | Refusal::AlphaInactive { .. } => {
+                StatusCode::SERVICE_UNAVAILABLE
+            }
             Refusal::OperationReused { .. } | Refusal::QuoteSettled { .. } => StatusCode::CONFLICT,
             Refusal::Internal { .. } => StatusCode::INTERNAL_SERVER_ERROR,
             _ => StatusCode::BAD_REQUEST,
@@ -100,6 +106,7 @@ impl Refusal {
             Refusal::WrongDesk => "wrong_desk",
             Refusal::QuoteSettled { .. } => "quote_settled",
             Refusal::MethodNotAllowed { .. } => "method_not_allowed",
+            Refusal::AlphaInactive { .. } => "alpha_inactive",
             Refusal::BatchRefused => "batch_refused",
             Refusal::BadRequest { .. } => "bad_request",
             Refusal::Internal { .. } => "internal",
@@ -140,6 +147,9 @@ impl Refusal {
             Refusal::QuoteSettled { state } => format!("this quote is already {state:?}"),
             Refusal::MethodNotAllowed { method } => {
                 format!("payment method `{method}` is not served by the enclosure")
+            }
+            Refusal::AlphaInactive { feature, unit } => {
+                format!("unit `{unit}` belongs to the `{feature}` alpha door, which is not active")
             }
             Refusal::BatchRefused => {
                 "batch minting is refused so each quote maps to one operation".to_string()
@@ -198,6 +208,12 @@ impl Gatekeeper {
     }
 
     fn check_unit(&self, unit: &str) -> Result<(), Refusal> {
+        if unit == quay::UNIT_USD {
+            return Err(Refusal::AlphaInactive {
+                feature: quay::ALPHA_STABLE_CHANNELS.to_string(),
+                unit: unit.to_string(),
+            });
+        }
         if self
             .config
             .mint

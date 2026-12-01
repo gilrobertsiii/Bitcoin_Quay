@@ -33,6 +33,10 @@ pub struct EnclosedMint {
     pub gate: Gatekeeper,
     pub doors: Vec<Arc<JournalDoor>>,
     pub alpha: AlphaStatus,
+    /// Present only when the feature is compiled in and all three locks are
+    /// set. It refuses every call in this release.
+    #[cfg(feature = "alpha-stable-channels")]
+    pub stable_door: Option<Arc<crate::doors::stable_channels::StableChannelsDoor>>,
     #[allow(dead_code)]
     built: BuiltMint,
 }
@@ -122,6 +126,13 @@ impl EnclosedMint {
         let config = Arc::new(config);
         let gate = Gatekeeper::new(config.clone(), ledger.clone(), store.clone());
         let doors = Self::doors(&config, &built, &store, &ledger, chain.clone())?;
+        #[cfg(feature = "alpha-stable-channels")]
+        let stable_door = (alpha == AlphaStatus::Armed).then(|| {
+            Arc::new(crate::doors::stable_channels::StableChannelsDoor::new(
+                Unit::from_str(quay::UNIT_USD).unwrap_or_else(|_| Unit::sat()),
+                None,
+            ))
+        });
         Ok(Arc::new(Self {
             config,
             mint: built.mint.clone(),
@@ -130,6 +141,8 @@ impl EnclosedMint {
             gate,
             doors,
             alpha,
+            #[cfg(feature = "alpha-stable-channels")]
+            stable_door,
             built,
         }))
     }
