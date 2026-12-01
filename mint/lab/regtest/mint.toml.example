@@ -1,0 +1,66 @@
+# quay-mintd on regtest, against a local BLVM node started with
+# mint/lab/blvm-regtest.toml. Copy to mint.toml and fill in the secrets.
+#
+# Secrets are files, never inline values. Tokens are stored as SHA-256:
+#   printf '%s' "$TOKEN" | sha256sum
+network = "regtest"
+
+[node]
+rpc_url = "http://127.0.0.1:18443"
+auth = { kind = "cookie", path = "../../../regtest-data/.cookie" }
+
+[quay]
+# Create with: quay-lab init --profile quay/profiles/credit-union-mint.toml --ledger <path>
+ledger = "run/quay-ledger.json"
+service_id = "quay-mintd"
+
+[enclosure]
+listen = "127.0.0.1:8085"
+admin_listen = "127.0.0.1:8086"
+admin_token_sha256 = "<sha256 of the admin token>"
+auditor_token_sha256 = "<sha256 of the read-only token; the auditor and vault-gate use it>"
+
+[[desks]]
+name = "treasury"
+token_sha256 = "<sha256 of the treasury desk token>"
+treasury = true
+
+[[desks]]
+name = "lightning-ops"
+token_sha256 = "<sha256 of the Lightning desk token>"
+
+[mint]
+data_dir = "run/mint"
+units = ["sat"]
+reserve_close_after_secs = 3600
+keyset_rotation_days = 90
+
+[signatory]
+# Embedded keys are regtest-only.
+mode = "embedded"
+mnemonic_file = "secrets/mint.mnemonic"
+
+[lightning]
+# "fake" pays its own invoices; "ldk" runs a real node against BLVM.
+backend = "fake"
+# backend = "ldk"
+# storage_dir = "run/ldk"
+# listen = ["127.0.0.1:9735"]
+# mnemonic_file = "secrets/ldk.mnemonic"
+
+[onchain]
+# BDK does not start against BLVM yet (docs/SPIKES.md); the fake backend
+# keeps the treasury flows runnable on regtest.
+backend = "fake"
+
+[destinations.till-onchain]
+role = "till"
+
+[destinations.vault-reserve]
+role = "vault"
+# The public descriptor of the vault, e.g. the BitVault B-SSL descriptor
+# vault-gate prints for its policy, or a Liana descriptor.
+descriptor = "<public vault descriptor>"
+
+[alpha]
+stable_channels = false

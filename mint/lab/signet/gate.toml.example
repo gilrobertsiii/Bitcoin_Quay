@@ -1,0 +1,42 @@
+# vault-gate for a shared signet lab. Key A signs on a hardware wallet
+# through a PSBT round trip; key C sits behind an external co-signer.
+network = "signet"
+listen = "10.0.0.20:8090"
+operator_token_sha256 = "<sha256>"
+auditor_token_sha256 = "<sha256>"
+max_fee_sat = 10000
+pending_file = "run/gate-pending.json"
+
+[node]
+rpc_url = "http://10.0.0.10:38332"
+auth = { kind = "user_pass", user = "quay", password_file = "secrets/node.password" }
+
+[quay]
+ledger = "run/quay-ledger.json"
+service_id = "vault-gate"
+
+[mint]
+admin_url = "http://10.0.0.20:8086"
+token_file = "secrets/auditor.token"
+
+[[vaults]]
+name = "vault-reserve"
+
+[vaults.policy]
+kind = "bitvault"
+key_a = "<key A expression>"
+key_b = "<key B expression>"
+key_c = "<key C expression>"
+# Signet enforces BitVault's range: 12 blocks (two hours) to 2160 (fifteen days).
+delay_blocks = 144
+# Set from the signet tip when the vault is created: tip + 52560 (about a
+# year) and tip + 157680 (about three years). Rotate the vault before the
+# fallback height.
+fallback_height = 300000
+recovery_height = 405120
+
+[cosigner]
+# An HSM-backed signer, or BitVault's convenience service once it has an
+# API. It receives only PSBTs the gate approved.
+kind = "external"
+url = "http://10.0.0.40:8091/sign"

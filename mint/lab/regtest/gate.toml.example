@@ -1,0 +1,45 @@
+# vault-gate on regtest. Copy to gate.toml and fill in the keys.
+network = "regtest"
+listen = "127.0.0.1:8090"
+operator_token_sha256 = "<sha256 of the operator token that submits PSBTs>"
+auditor_token_sha256 = "<sha256 of the read-only token>"
+max_fee_sat = 5000
+pending_file = "run/gate-pending.json"
+release_interval_secs = 10
+
+[node]
+rpc_url = "http://127.0.0.1:18443"
+auth = { kind = "cookie", path = "../../../regtest-data/.cookie" }
+
+[quay]
+ledger = "run/quay-ledger.json"
+service_id = "vault-gate"
+
+[mint]
+admin_url = "http://127.0.0.1:8086"
+token_file = "secrets/auditor.token"
+
+[[vaults]]
+name = "vault-reserve"
+lookahead = 20
+watch_from_height = 0
+
+[vaults.policy]
+# BitVault B-SSL. Key expressions are public: [fingerprint/86'/1'/0']tpub…/0/*
+kind = "bitvault"
+key_a = "<key A expression>"
+key_b = "<key B expression>"
+key_c = "<key C expression>"
+delay_blocks = 6
+fallback_height = 52560
+recovery_height = 157680
+
+# Or any public miniscript descriptor, such as a Liana wallet's:
+# kind = "descriptor"
+# descriptor = "wsh(...)"
+# min_delay_blocks = 0
+
+[cosigner]
+# Key C as a local xprv file. Regtest only.
+kind = "lab"
+xprv_file = "secrets/cosigner-c.xprv"

@@ -1,0 +1,60 @@
+# quay-mintd for a shared signet lab. Not for member data.
+#
+# Signet refuses the pieces that are regtest-only: the embedded signatory,
+# CDK's fake backends, and software vault keys.
+network = "signet"
+
+[node]
+rpc_url = "http://10.0.0.10:38332"
+auth = { kind = "user_pass", user = "quay", password_file = "secrets/node.password" }
+
+[quay]
+ledger = "run/quay-ledger.json"
+service_id = "quay-mintd"
+
+[enclosure]
+# Private addresses only; the mint is never public.
+listen = "10.0.0.20:8085"
+admin_listen = "10.0.0.20:8086"
+admin_token_sha256 = "<sha256 of the admin token>"
+auditor_token_sha256 = "<sha256 of the read-only token>"
+
+[[desks]]
+name = "treasury"
+token_sha256 = "<sha256>"
+treasury = true
+
+[[desks]]
+name = "lightning-ops"
+token_sha256 = "<sha256>"
+
+[mint]
+data_dir = "run/mint"
+units = ["sat"]
+
+[signatory]
+# Signing keys on a separate cdk-signatory host.
+mode = "remote"
+host = "10.0.0.30"
+port = 15060
+tls_dir = "secrets/signatory-tls"
+
+[lightning]
+backend = "ldk"
+storage_dir = "run/ldk"
+listen = ["10.0.0.20:9735"]
+mnemonic_file = "secrets/ldk.mnemonic"
+
+[onchain]
+backend = "bdk"
+storage_dir = "run/bdk"
+mnemonic_file = "secrets/till.mnemonic"
+num_confs = 2
+watch_from_height = 0
+
+[destinations.till-onchain]
+role = "till"
+
+[destinations.vault-reserve]
+role = "vault"
+descriptor = "<public vault descriptor>"

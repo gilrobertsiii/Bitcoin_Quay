@@ -63,9 +63,13 @@ jobs:
         run: cargo fmt --manifest-path mint/Cargo.toml --all --check
       - name: clippy
         run: cargo clippy --manifest-path mint/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: clippy (alpha-stable-channels, regtest-e2e)
+        run: |
+          cargo clippy --manifest-path mint/Cargo.toml -p quay-mintd --all-targets --features alpha-stable-channels -- -D warnings
+          cargo clippy --manifest-path mint/Cargo.toml -p mint-lab --all-targets --features regtest-e2e -- -D warnings
       - name: test (default features)
         run: cargo test --manifest-path mint/Cargo.toml --workspace
-      - name: check (alpha-stable-channels compiled in, still inactive)
+      - name: test (alpha-stable-channels compiled in, still inactive)
         run: cargo test --manifest-path mint/Cargo.toml -p quay-mintd --features alpha-stable-channels
 
   regtest-e2e:
