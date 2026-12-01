@@ -413,9 +413,12 @@ impl EnclosedMint {
                     match quote.state {
                         MeltQuoteState::Paid => {
                             let amount = binding.amount.unwrap_or(0);
+                            // No change outputs are visible here, so the fee
+                            // cannot be split from the amount.
                             self.settle_paid_melt(
                                 &binding,
                                 amount,
+                                0,
                                 quote.payment_proof.as_deref(),
                             )?;
                             report.paid.push(binding.operation_id);
@@ -463,6 +466,7 @@ impl EnclosedMint {
         &self,
         binding: &crate::store::Binding,
         amount: u64,
+        fee: u64,
         proof: Option<&str>,
     ) -> Result<(), MintdError> {
         let now = unix_now();
@@ -481,7 +485,7 @@ impl EnclosedMint {
             "out",
             &binding.quote_id,
             amount,
-            0,
+            fee,
             Some(&binding.operation_id),
             destination.as_deref(),
             now,

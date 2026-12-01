@@ -48,7 +48,13 @@ async fn member_receive_and_pay_through_the_enclosure() {
         .iter()
         .find(|door| door.connector == "ldk-lightning")
         .expect("door");
-    assert_eq!(door.balance, Some(6_000));
+    let notes = lab.lightning.balance().await.expect("desk");
+    assert_eq!(
+        door.balance,
+        Some(notes),
+        "the door backs exactly the notes after fees"
+    );
+    assert!(notes < 6_000, "the melt paid a routing fee");
     lab.read_ledger().expect("ledger verifies");
 }
 

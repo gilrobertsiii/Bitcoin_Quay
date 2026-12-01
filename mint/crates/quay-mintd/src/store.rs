@@ -99,6 +99,10 @@ pub struct Binding {
     pub movement_intent: Option<String>,
     pub state: BindingState,
     pub settled_amount: u64,
+    /// For melts: the total of the notes the desk spent, so the fee can be
+    /// worked out from the change.
+    #[serde(default)]
+    pub inputs_amount: u64,
     pub created_at: u64,
     pub updated_at: u64,
 }
@@ -150,6 +154,7 @@ CREATE TABLE IF NOT EXISTS bindings (
     movement_intent TEXT,
     state TEXT NOT NULL,
     settled_amount INTEGER NOT NULL DEFAULT 0,
+    inputs_amount INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
 );
@@ -292,6 +297,14 @@ impl EnclosureStore {
         self.conn().execute(
             "UPDATE bindings SET state = ?2, settled_amount = settled_amount + ?3, updated_at = ?4 WHERE quote_id = ?1",
             params![quote_id, state.as_str(), to_i64(settled_amount), to_i64(at)],
+        )?;
+        Ok(())
+    }
+
+    pub fn set_inputs(&self, quote_id: &str, inputs_amount: u64) -> Result<(), MintdError> {
+        self.conn().execute(
+            "UPDATE bindings SET inputs_amount = ?2 WHERE quote_id = ?1",
+            params![quote_id, to_i64(inputs_amount)],
         )?;
         Ok(())
     }
@@ -504,6 +517,7 @@ fn row_to_binding(row: &rusqlite::Row<'_>) -> rusqlite::Result<Binding> {
         movement_intent: row.get("movement_intent")?,
         state: BindingState::parse(&row.get::<_, String>("state")?),
         settled_amount: from_i64(row.get("settled_amount")?),
+        inputs_amount: from_i64(row.get("inputs_amount")?),
         created_at: from_i64(row.get("created_at")?),
         updated_at: from_i64(row.get("updated_at")?),
     })
@@ -535,6 +549,7 @@ mod tests {
             movement_intent: None,
             state: BindingState::Open,
             settled_amount: 0,
+            inputs_amount: 0,
             created_at: 1,
             updated_at: 1,
         }

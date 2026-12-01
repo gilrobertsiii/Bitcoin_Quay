@@ -209,6 +209,7 @@ fn bind(
         movement_intent: admission.movement_intent,
         state: BindingState::Open,
         settled_amount: 0,
+        inputs_amount: 0,
         created_at: now,
         updated_at: now,
     })
@@ -268,16 +269,7 @@ async fn mint(
             })
         })?
         .to_string();
-    let amount: u64 = body
-        .get("outputs")
-        .and_then(Value::as_array)
-        .map(|outputs| {
-            outputs
-                .iter()
-                .filter_map(|output| u64_field(output, "amount"))
-                .sum()
-        })
-        .unwrap_or(0);
+    let amount = sum_amounts(&body, "outputs");
     let binding = app
         .gate
         .admit_mint(desk, &quote_id, amount)
@@ -355,10 +347,14 @@ async fn melt(
             })
         })?
         .to_string();
-    let binding = app
+    let mut binding = app
         .gate
         .admit_melt(desk, &quote_id)
         .map_err(|err| refusal(&err))?;
+    binding.inputs_amount = sum_amounts(&body, "inputs");
+    app.store
+        .set_inputs(&quote_id, binding.inputs_amount)
+        .map_err(internal)?;
     let (parts, bytes) = forward(parts, bytes, next).await?;
     if parts.status.is_success() {
         settle_if_paid(app, &binding, &bytes)?;
@@ -376,10 +372,27 @@ fn settle_if_paid(app: &EnclosedMint, binding: &Binding, bytes: &[u8]) -> Result
     let amount = u64_field(&response, "amount")
         .or(binding.amount)
         .unwrap_or(0);
+    let fee = binding
+        .inputs_amount
+        .saturating_sub(amount)
+        .saturating_sub(sum_amounts(&response, "change"));
     let proof =
         str_field(&response, "payment_preimage").or_else(|| str_field(&response, "payment_proof"));
-    app.settle_paid_melt(binding, amount, proof)
+    app.settle_paid_melt(binding, amount, fee, proof)
         .map_err(internal)
+}
+
+fn sum_amounts(value: &Value, key: &str) -> u64 {
+    value
+        .get(key)
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| u64_field(item, "amount"))
+                .sum()
+        })
+        .unwrap_or(0)
 }
 
 async fn melt_status(
