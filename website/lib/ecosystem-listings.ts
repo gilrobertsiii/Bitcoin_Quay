@@ -20,6 +20,21 @@ export type EcosystemListing = {
 /** Curated repos and sites that interoperate with Quay — not the integration allowlist. */
 export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   {
+    id: "quay-enclosed-mint",
+    name: "Enclosed Mint Sidecar",
+    tagline:
+      "Desk-only Cashu mint (CDK) as an institutional position ledger behind enclosure gates to Lightning, on-chain, and vault doors — members see balances only in core banking. Lab software on regtest/signet.",
+    status: "pre-alpha",
+    githubUrl: "https://github.com/gilrobertsiii/Bitcoin_Quay/tree/main/mint",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/mint/README.md",
+    license: "MIT",
+    quayFit:
+      "mint/quay-mintd runs beside the node: each quote binds to a Quay operation id; treasury on-chain moves, vault refills, keyset rotation, and issuance halt/resume require approved intents. Keys live only in mint/ on regtest/signet.",
+    note:
+      "Also ships mint-vault (BitVault B-SSL and descriptor vault-gate), mint-auditor, and mint-lab. Not for production member data.",
+  },
+  {
     id: "anti-fraud-circle",
     name: "Anti-Fraud Circle",
     tagline:
