@@ -1,16 +1,19 @@
 # Bitcoin Quay
 
-Compliance-oriented fork of [BTCDecoded/blvm](https://github.com/BTCDecoded/blvm). The `blvm` binary stays upstream BLVM and builds from crates.io. Quay adds dual control, an evidence log, and an integration allowlist in [`quay/`](quay/), plus the promo site in [`website/`](website/).
+Compliance-oriented fork of [BTCDecoded/blvm](https://github.com/BTCDecoded/blvm). The `blvm` binary stays upstream BLVM and builds from crates.io. Quay adds dual control, an evidence log, and an integration allowlist in [`quay/`](quay/), a lab enclosed mint in [`mint/`](mint/), plus the promo site in [`website/`](website/).
 
 Profiles describe control design. This project does **not** claim SOC, PCI, or NACHA certification.
 
-See [QUAY.md](QUAY.md) for the fork layout, upstream merge rules, and what Quay refuses (custody, freeform send, PAN, ACH file generation).
+See [QUAY.md](QUAY.md) for the fork layout, upstream merge rules, and what Quay refuses (freeform send, PAN, ACH file generation, and custody outside `mint/`). The mint runs on regtest and signet only.
 
 ## Quick start (Quay)
 
 ```bash
 # Dual-control / evidence crate
 cargo test --manifest-path quay/Cargo.toml
+
+# Enclosed mint, lab only (needs protoc)
+cargo test --manifest-path mint/Cargo.toml
 
 # Promo site (Vercel root directory: website/)
 cd website && npm install && npm run dev
@@ -19,6 +22,7 @@ cd website && npm install && npm run dev
 | Path | Role |
 |------|------|
 | `quay/` | Dual control, append-only evidence, integration allowlist |
+| `mint/` | Lab enclosed ecash mint (regtest/signet): CDK till, vault gate, auditor |
 | `website/` | Public site for [bitcoinquay.com](https://bitcoinquay.com) |
 | Root `blvm` tree | Upstream BLVM node binary and release tooling |
 
@@ -32,7 +36,7 @@ An operator console and local planning materials may be published later; they ar
 
 ## Security
 
-Report Quay issues (`quay/`, `website/`) via this repository's private vulnerability reporting. Upstream BLVM consensus and node bugs go to Bitcoin Commons — see [SECURITY.md](SECURITY.md).
+Report Quay issues (`quay/`, `mint/`, `website/`) via this repository's private vulnerability reporting. Upstream BLVM consensus and node bugs go to Bitcoin Commons — see [SECURITY.md](SECURITY.md).
 
 ## Contributing
 

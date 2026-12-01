@@ -2,7 +2,7 @@
 
 Bitcoin Quay is a fork of [BTCDecoded/blvm](https://github.com/BTCDecoded/blvm). Report bugs to the project that owns the code.
 
-## Quay (`quay/`, `website/`, Quay docs)
+## Quay (`quay/`, `mint/`, `website/`, Quay docs)
 
 Do not open a public GitHub issue for a vulnerability in Quay-authored code.
 
@@ -10,7 +10,7 @@ Do not open a public GitHub issue for a vulnerability in Quay-authored code.
    `https://github.com/gilrobertsiii/Bitcoin_Quay/security/advisories/new`
 2. If private reporting is unavailable, open a private channel with the repository owner listed on GitHub.
 
-Include the path (`quay/` or `website/`), commit, and a minimal reproduction. Quay does not custody keys, store PAN, or generate ACH files; reports about those features being *added* are in scope as policy violations.
+Include the path (`quay/`, `mint/`, or `website/`), commit, and a minimal reproduction. `quay/` and `website/` do not custody keys. `mint/` holds keys for a lab mint on regtest or signet only. Nothing in this repository stores PAN or generates ACH files. Reports about custody being added outside `mint/`, about `mint/` accepting mainnet, or about PAN or ACH features being added are in scope as policy violations.
 
 ### Quay scope
 
@@ -19,6 +19,9 @@ In scope:
 - Dual-control bypass (self-approval, wrong role can create or decide).
 - Tampering with or forging append-only evidence.
 - Integration allowlist bypass (unknown connector accepted).
+- Treasury moves to a destination outside the profile allowlist, or a vault co-signature without a matching approved intent.
+- The mint issuing notes while halted, past a threshold without a Compliance release, or beyond its backing without the auditor halting it.
+- `mint/` starting against mainnet.
 - Exposure of secrets in `website/` build or deploy config shipped in this repo.
 
 Out of scope:

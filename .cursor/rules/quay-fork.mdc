@@ -1,13 +1,14 @@
 ---
-description: Bitcoin Quay tracks BTCDecoded/blvm. Keep Quay's own code in quay/ and website/.
+description: Bitcoin Quay tracks BTCDecoded/blvm. Keep Quay's own code in quay/, mint/, and website/.
 alwaysApply: true
 ---
 
 # Bitcoin Quay fork
 
-This repository tracks `BTCDecoded/blvm`. Quay's own code stays in `quay/` and `website/`.
+This repository tracks `BTCDecoded/blvm`. Quay's own code stays in `quay/`, `mint/`, and `website/`.
 
 - Do not push this fork to BTCDecoded remotes.
 - Upstream tag merges restore `[patch.crates-io]` in `Cargo.toml`. Drop that block so the fork keeps building from crates.io. See `QUAY.md`.
 - Profiles describe control design. Do not claim SOC, PCI, or NACHA certification.
-- Do not add key custody, freeform wallet send, PAN storage, or ACH file generation.
+- Key custody is allowed only inside `mint/`, and only on regtest or signet. `mint/` must refuse mainnet. `quay/` and `website/` never hold keys.
+- Do not add freeform wallet send, PAN storage, or ACH file generation anywhere. Treasury moves go to named destinations through approved intents.
