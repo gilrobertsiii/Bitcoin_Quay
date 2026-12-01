@@ -1,9 +1,51 @@
 [package]
 name = "quay-mintd"
+description = "The enclosed Cashu mint: CDK behind a desk-only enclosure, gated by Quay intents. Regtest and signet only."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "quay-mintd"
+path = "src/main.rs"
+
+[features]
+default = ["ldk", "bdk"]
+# Real Lightning door through LDK Node.
+ldk = ["dep:cdk-ldk-node", "dep:ldk-node"]
+# Real on-chain door through BDK.
+bdk = ["dep:cdk-bdk"]
+# Compiles the Stable Channels door scaffold. It stays inactive: the door
+# refuses every call even when all three alpha locks are set.
+alpha-stable-channels = []
 
 [dependencies]
+quay.workspace = true
+mint-core.workspace = true
+cdk.workspace = true
+cdk-common.workspace = true
+cdk-sqlite.workspace = true
+cdk-axum.workspace = true
+cdk-fake-wallet.workspace = true
+cdk-signatory.workspace = true
+cdk-ldk-node = { workspace = true, optional = true }
+# Same version cdk-ldk-node uses; needed for listen addresses and balances.
+ldk-node = { version = "0.7", optional = true }
+cdk-bdk = { workspace = true, optional = true }
+async-trait.workspace = true
+axum.workspace = true
+bip39.workspace = true
+bitcoin.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tower.workspace = true

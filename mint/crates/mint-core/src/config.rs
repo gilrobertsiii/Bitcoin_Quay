@@ -141,6 +141,9 @@ pub enum OnchainConfig {
         mnemonic_file: PathBuf,
         #[serde(default = "default_confs")]
         num_confs: u32,
+        /// The till's watch-only view scans blocks from here.
+        #[serde(default)]
+        watch_from_height: u32,
     },
 }
 
