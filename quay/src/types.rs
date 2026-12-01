@@ -86,12 +86,60 @@ pub enum Decision {
     Reject,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MiningNetwork {
+    Mainnet,
+    Signet,
+    Testnet,
+    Regtest,
+}
+
+impl MiningNetwork {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            MiningNetwork::Mainnet => "mainnet",
+            MiningNetwork::Signet => "signet",
+            MiningNetwork::Testnet => "testnet",
+            MiningNetwork::Regtest => "regtest",
+        }
+    }
+}
+
+impl std::fmt::Display for MiningNetwork {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SinkClass {
+    Byo,
+    Vault,
+    Till,
+}
+
+impl std::fmt::Display for SinkClass {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            SinkClass::Byo => "byo",
+            SinkClass::Vault => "vault",
+            SinkClass::Till => "till",
+        })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IntentRequest {
     pub kind: ActionKind,
     pub connector: Option<String>,
     pub vendor_decision_id: Option<String>,
     pub member_data: Option<String>,
+    pub network: Option<MiningNetwork>,
+    pub device_class: Option<String>,
+    pub sink_class: Option<SinkClass>,
+    pub script_pointer: Option<String>,
 }
 
 impl IntentRequest {
@@ -104,6 +152,30 @@ impl IntentRequest {
             connector: Some(connector.into()),
             vendor_decision_id: Some(vendor_decision_id.into()),
             member_data: None,
+            network: None,
+            device_class: None,
+            sink_class: None,
+            script_pointer: None,
+        }
+    }
+
+    pub fn mining_integration(
+        connector: impl Into<String>,
+        vendor_decision_id: impl Into<String>,
+        network: MiningNetwork,
+        device_class: Option<&str>,
+        sink_class: SinkClass,
+        script_pointer: impl Into<String>,
+    ) -> Self {
+        Self {
+            kind: ActionKind::Integration,
+            connector: Some(connector.into()),
+            vendor_decision_id: Some(vendor_decision_id.into()),
+            member_data: None,
+            network: Some(network),
+            device_class: device_class.map(ToString::to_string),
+            sink_class: Some(sink_class),
+            script_pointer: Some(script_pointer.into()),
         }
     }
 }
@@ -116,6 +188,14 @@ pub struct Intent {
     pub connector: Option<String>,
     pub vendor_decision_id: Option<String>,
     pub status: Status,
+    #[serde(default)]
+    pub network: Option<MiningNetwork>,
+    #[serde(default)]
+    pub device_class: Option<String>,
+    #[serde(default)]
+    pub sink_class: Option<SinkClass>,
+    #[serde(default)]
+    pub script_pointer: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

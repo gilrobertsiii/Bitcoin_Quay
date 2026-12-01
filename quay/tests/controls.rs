@@ -232,6 +232,10 @@ fn prohibited_actions_and_member_data_are_refused() {
                     connector: None,
                     vendor_decision_id: None,
                     member_data: None,
+                    network: None,
+                    device_class: None,
+                    sink_class: None,
+                    script_pointer: None,
                 },
                 "2026-11-24T12:00:00Z",
             )
@@ -247,6 +251,10 @@ fn prohibited_actions_and_member_data_are_refused() {
                 connector: Some("core-query".to_string()),
                 vendor_decision_id: Some("vd-1".to_string()),
                 member_data: Some("member-123".to_string()),
+                network: None,
+                device_class: None,
+                sink_class: None,
+                script_pointer: None,
             },
             "2026-11-24T12:00:00Z",
         )
@@ -266,6 +274,10 @@ fn missing_vendor_decision_id_is_rejected() {
                 connector: Some("core-query".to_string()),
                 vendor_decision_id: Some("  ".to_string()),
                 member_data: None,
+                network: None,
+                device_class: None,
+                sink_class: None,
+                script_pointer: None,
             },
             "2026-11-24T12:00:00Z",
         )
@@ -299,7 +311,7 @@ fn soc_crosswalk_loads_without_an_attestation() {
     let profile = Profile::load(profile_path("soc-crosswalk")).expect("soc profile");
     assert_eq!(profile.name, "soc-crosswalk");
     assert!(profile.mask_member_data);
-    assert_eq!(profile.crosswalk.len(), 4);
+    assert_eq!(profile.crosswalk.len(), 5);
     assert!(
         profile
             .crosswalk

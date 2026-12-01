@@ -5,7 +5,8 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::error::QuayError;
-use crate::profile::Profile;
+use crate::mining::{self, is_mining_connector};
+use crate::profile::{MiningLimits, Profile};
 use crate::types::{
     ActionKind, Actor, Decision, EvidenceEvent, Intent, IntentRequest, Role, Status,
 };
@@ -17,6 +18,8 @@ pub struct Ledger {
     require_vendor_decision_id: bool,
     allowed_kinds: BTreeSet<ActionKind>,
     connectors: BTreeSet<String>,
+    #[serde(default)]
+    mining: Option<MiningLimits>,
     intents: Vec<Intent>,
     evidence: Vec<EvidenceEvent>,
     next_id: u64,
@@ -30,6 +33,7 @@ impl Ledger {
             require_vendor_decision_id: profile.require_vendor_decision_id,
             allowed_kinds: profile.allowed_kinds.into_iter().collect(),
             connectors: profile.connectors.into_iter().collect(),
+            mining: profile.mining,
             intents: Vec::new(),
             evidence: Vec::new(),
             next_id: 1,
@@ -90,6 +94,19 @@ impl Ledger {
                 if self.require_vendor_decision_id && vendor_decision_id.is_none() {
                     return Err(QuayError::MissingVendorDecisionId);
                 }
+                if is_mining_connector(&connector) {
+                    let limits = self
+                        .mining
+                        .as_ref()
+                        .ok_or(QuayError::MiningProfileMissing)?;
+                    mining::validate_mining_request(
+                        &connector,
+                        &request,
+                        limits,
+                        &self.intents,
+                        None,
+                    )?;
+                }
                 (Some(connector), vendor_decision_id)
             }
             other => return Err(QuayError::ForbiddenAction(other)),
@@ -97,9 +114,14 @@ impl Ledger {
 
         let id = format!("int-{}", self.next_id);
         self.next_id += 1;
-        let detail = connector
-            .clone()
-            .unwrap_or_else(|| request.kind.to_string());
+        let connector_name = connector.as_deref().unwrap_or("");
+        let detail = if is_mining_connector(connector_name) {
+            mining::mining_detail(&request, connector_name)
+        } else {
+            connector
+                .clone()
+                .unwrap_or_else(|| request.kind.to_string())
+        };
         let intent = Intent {
             id: id.clone(),
             maker_id: actor.id.clone(),
@@ -107,6 +129,10 @@ impl Ledger {
             connector,
             vendor_decision_id: vendor_decision_id.clone(),
             status: Status::Pending,
+            network: request.network,
+            device_class: request.device_class,
+            sink_class: request.sink_class,
+            script_pointer: request.script_pointer,
         };
         self.push_event(actor, "intent.created", &id, detail, vendor_decision_id, at);
         self.intents.push(intent);
@@ -135,14 +161,42 @@ impl Ledger {
             return Err(QuayError::SelfApproval);
         }
 
+        if decision == Decision::Approve {
+            if let Some(connector) = self.intents[position].connector.as_deref()
+                && is_mining_connector(connector)
+            {
+                let limits = self
+                    .mining
+                    .as_ref()
+                    .ok_or(QuayError::MiningProfileMissing)?;
+                let request = intent_to_request(&self.intents[position]);
+                mining::validate_mining_request(
+                    connector,
+                    &request,
+                    limits,
+                    &self.intents,
+                    Some(intent_id),
+                )?;
+            }
+        }
+
         let kind = match decision {
             Decision::Approve => "intent.approved",
             Decision::Reject => "intent.rejected",
         };
-        let detail = self.intents[position]
+        let connector_name = self.intents[position]
             .connector
-            .clone()
-            .unwrap_or_else(|| self.intents[position].kind.to_string());
+            .as_deref()
+            .unwrap_or("");
+        let detail = if is_mining_connector(connector_name) {
+            let request = intent_to_request(&self.intents[position]);
+            mining::mining_detail(&request, connector_name)
+        } else {
+            self.intents[position]
+                .connector
+                .clone()
+                .unwrap_or_else(|| self.intents[position].kind.to_string())
+        };
         let vendor_decision_id = self.intents[position].vendor_decision_id.clone();
         self.intents[position].status = match decision {
             Decision::Approve => Status::Approved,
@@ -195,6 +249,19 @@ impl Ledger {
             detail,
             vendor_decision_id,
         });
+    }
+}
+
+fn intent_to_request(intent: &Intent) -> IntentRequest {
+    IntentRequest {
+        kind: intent.kind,
+        connector: intent.connector.clone(),
+        vendor_decision_id: intent.vendor_decision_id.clone(),
+        member_data: None,
+        network: intent.network,
+        device_class: intent.device_class.clone(),
+        sink_class: intent.sink_class,
+        script_pointer: intent.script_pointer.clone(),
     }
 }
 
