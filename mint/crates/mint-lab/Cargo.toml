@@ -1,9 +1,39 @@
 [package]
 name = "mint-lab"
+description = "Lab harness for the enclosed mint: a simulated core bank, desk wallets, and end-to-end scenarios. Regtest only."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "quay-lab"
+path = "src/bin/quay-lab.rs"
+
+[features]
+# Runs the scenarios against a live BLVM regtest node. See lab/regtest-e2e.sh.
+regtest-e2e = []
 
 [dependencies]
+quay.workspace = true
+mint-core.workspace = true
+quay-mintd.workspace = true
+mint-vault.workspace = true
+mint-auditor.workspace = true
+cdk.workspace = true
+cdk-common.workspace = true
+cdk-sqlite.workspace = true
+cdk-http-client.workspace = true
+cdk-fake-wallet.workspace = true
+async-trait.workspace = true
+bitcoin.workspace = true
+bip39.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+url.workspace = true

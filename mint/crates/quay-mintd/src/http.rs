@@ -139,7 +139,13 @@ async fn enclosure(State(app): State<Arc<EnclosedMint>>, request: Request, next:
             Ok(Some(binding))
                 if binding.direction == direction && binding.desk == desk.name.as_str() =>
             {
-                next.run(request).await
+                if direction == BindingDirection::Out {
+                    melt_status(&app, binding, request, next)
+                        .await
+                        .unwrap_or_else(|response| response)
+                } else {
+                    next.run(request).await
+                }
             }
             Ok(Some(binding)) if binding.direction == direction => refusal(&Refusal::WrongDesk),
             Ok(_) => refusal(&Refusal::UnknownQuote),
@@ -355,23 +361,49 @@ async fn melt(
         .map_err(|err| refusal(&err))?;
     let (parts, bytes) = forward(parts, bytes, next).await?;
     if parts.status.is_success() {
-        let response: Value = serde_json::from_slice(&bytes).map_err(internal)?;
-        if str_field(&response, "state") == Some("PAID") {
-            let amount = u64_field(&response, "amount")
-                .or(binding.amount)
-                .unwrap_or(0);
-            let proof = str_field(&response, "payment_preimage")
-                .or_else(|| str_field(&response, "payment_proof"));
-            app.settle_paid_melt(&binding, amount, proof)
-                .map_err(internal)?;
-        }
+        settle_if_paid(app, &binding, &bytes)?;
+    }
+    Ok(rebuild(parts, bytes))
+}
+
+/// Melts often answer PENDING and finish later; the desk's status poll and
+/// the sweeper both settle them once CDK reports PAID.
+fn settle_if_paid(app: &EnclosedMint, binding: &Binding, bytes: &[u8]) -> Result<(), Response> {
+    let response: Value = serde_json::from_slice(bytes).map_err(internal)?;
+    if str_field(&response, "state") != Some("PAID") || binding.state != BindingState::Open {
+        return Ok(());
+    }
+    let amount = u64_field(&response, "amount")
+        .or(binding.amount)
+        .unwrap_or(0);
+    let proof =
+        str_field(&response, "payment_preimage").or_else(|| str_field(&response, "payment_proof"));
+    app.settle_paid_melt(binding, amount, proof)
+        .map_err(internal)
+}
+
+async fn melt_status(
+    app: &EnclosedMint,
+    binding: Binding,
+    request: Request,
+    next: Next,
+) -> Result<Response, Response> {
+    let response = next.run(request).await;
+    let (parts, body) = response.into_parts();
+    let bytes = to_bytes(body, BODY_LIMIT).await.map_err(internal)?;
+    if parts.status.is_success() {
+        settle_if_paid(app, &binding, &bytes)?;
     }
     Ok(rebuild(parts, bytes))
 }
 
 /// The Cashu API wrapped in the enclosure.
 pub async fn cashu_router(app: Arc<EnclosedMint>) -> Result<Router, MintdError> {
-    let router = cdk_axum::create_mint_router(app.mint.clone(), Vec::new())
+    let mut methods = vec![crate::gatekeeper::METHOD_BOLT11.to_string()];
+    if app.config.onchain.is_some() {
+        methods.push(crate::gatekeeper::METHOD_ONCHAIN.to_string());
+    }
+    let router = cdk_axum::create_mint_router(app.mint.clone(), methods)
         .await
         .map_err(|err| MintdError::Cdk(err.to_string()))?;
     Ok(router.layer(middleware::from_fn_with_state(app, enclosure)))

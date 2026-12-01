@@ -2480,6 +2480,17 @@ dependencies = [
 [[package]]
 name = "mint-auditor"
 version = "0.1.0"
+dependencies = [
+ "bitcoin",
+ "mint-core",
+ "quay",
+ "reqwest",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+]
 
 [[package]]
 name = "mint-core"
@@ -2504,6 +2515,28 @@ dependencies = [
 [[package]]
 name = "mint-lab"
 version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "bip39",
+ "bitcoin",
+ "cdk",
+ "cdk-common",
+ "cdk-fake-wallet",
+ "cdk-http-client",
+ "cdk-sqlite",
+ "mint-auditor",
+ "mint-core",
+ "mint-vault",
+ "quay",
+ "quay-mintd",
+ "rand 0.8.8",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "url",
+]
 
 [[package]]
 name = "mint-vault"
