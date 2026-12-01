@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::error::QuayError;
-use crate::profile::Profile;
+use crate::mining::{self, is_mining_connector};
+use crate::profile::{MiningLimits, Profile};
 use crate::types::{
     ActionKind, Actor, Decision, EvidenceEvent, GovernedRequest, Intent, IntentRequest, Outcome,
     Role, Shape, Status, Threshold, VerifyReport,
@@ -30,6 +31,8 @@ pub struct Ledger {
     alpha_features: BTreeSet<String>,
     #[serde(default)]
     thresholds: Vec<Threshold>,
+    #[serde(default)]
+    mining: Option<MiningLimits>,
     intents: Vec<Intent>,
     evidence: Vec<EvidenceEvent>,
     next_id: u64,
@@ -82,6 +85,7 @@ impl Ledger {
             units: profile.units.into_iter().collect(),
             alpha_features: profile.alpha_features.into_iter().collect(),
             thresholds: profile.thresholds,
+            mining: profile.mining,
             intents: Vec::new(),
             evidence: Vec::new(),
             next_id: 1,
@@ -153,19 +157,81 @@ impl Ledger {
         {
             return Err(QuayError::MemberDataRefused);
         }
-        self.create(
-            actor,
-            GovernedRequest {
-                kind: request.kind,
-                connector: request.connector,
-                vendor_decision_id: request.vendor_decision_id,
-                destination: None,
-                unit: None,
-                amount_minor: None,
-                subject: None,
-            },
-            at,
-        )
+
+        let (connector, vendor_decision_id) = match request.kind {
+            kind if kind.is_prohibited() => return Err(QuayError::ForbiddenAction(kind)),
+            ActionKind::Integration => {
+                if !self.allowed_kinds.contains(&ActionKind::Integration) {
+                    return Err(QuayError::KindNotAllowed(ActionKind::Integration));
+                }
+                let connector = request
+                    .connector
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|name| !name.is_empty())
+                    .ok_or(QuayError::MissingConnector)?
+                    .to_string();
+                if !self.connectors.contains(&connector) {
+                    return Err(QuayError::UnknownConnector(connector));
+                }
+                let vendor_decision_id = normalized(request.vendor_decision_id.as_deref());
+                if self.require_vendor_decision_id && vendor_decision_id.is_none() {
+                    return Err(QuayError::MissingVendorDecisionId);
+                }
+                if is_mining_connector(&connector) {
+                    let limits = self
+                        .mining
+                        .as_ref()
+                        .ok_or(QuayError::MiningProfileMissing)?;
+                    mining::validate_mining_request(
+                        &connector,
+                        &request,
+                        limits,
+                        &self.intents,
+                        None,
+                    )?;
+                }
+                (Some(connector), vendor_decision_id)
+            }
+            other => return Err(QuayError::ForbiddenAction(other)),
+        };
+
+        let id = format!("int-{}", self.next_id);
+        self.next_id += 1;
+        let connector_name = connector.as_deref().unwrap_or("");
+        let detail = if is_mining_connector(connector_name) {
+            mining::mining_detail(&request, connector_name)
+        } else {
+            connector
+                .clone()
+                .unwrap_or_else(|| request.kind.to_string())
+        };
+        let intent = Intent {
+            id: id.clone(),
+            maker_id: actor.id.clone(),
+            kind: request.kind,
+            connector,
+            vendor_decision_id: vendor_decision_id.clone(),
+            status: Status::Pending,
+            destination: None,
+            unit: None,
+            amount_minor: None,
+            subject: None,
+            outcome_ref: None,
+            network: request.network,
+            device_class: request.device_class,
+            sink_class: request.sink_class,
+            script_pointer: request.script_pointer,
+        };
+        let mut event = self.intent_event(actor, "intent.created", &intent, at);
+        event.detail = detail;
+        event.destination = intent.destination.clone();
+        event.unit = intent.unit.clone();
+        event.amount_minor = intent.amount_minor;
+        event.subject = intent.subject.clone();
+        self.push(event);
+        self.intents.push(intent);
+        Ok(id)
     }
 
     pub fn create_governed_intent(
@@ -266,6 +332,10 @@ impl Ledger {
             amount_minor,
             subject,
             outcome_ref: None,
+            network: None,
+            device_class: None,
+            sink_class: None,
+            script_pointer: None,
         };
         let mut event = self.intent_event(actor, "intent.created", &intent, at);
         event.destination = intent.destination.clone();
@@ -294,6 +364,24 @@ impl Ledger {
         }
         if intent.maker_id == actor.id {
             return Err(QuayError::SelfApproval);
+        }
+        if decision == Decision::Approve {
+            if let Some(connector) = intent.connector.as_deref()
+                && is_mining_connector(connector)
+            {
+                let limits = self
+                    .mining
+                    .as_ref()
+                    .ok_or(QuayError::MiningProfileMissing)?;
+                let request = intent_to_request(intent);
+                mining::validate_mining_request(
+                    connector,
+                    &request,
+                    limits,
+                    &self.intents,
+                    Some(intent_id),
+                )?;
+            }
         }
         if intent.kind.compliance_decides() && actor.role != Role::Compliance {
             return Err(QuayError::ComplianceDecides(intent.kind));
@@ -560,6 +648,10 @@ fn replay_event(replay: &mut Vec<Intent>, event: &EvidenceEvent) -> Result<(), S
                 amount_minor: event.amount_minor,
                 subject: event.subject.clone(),
                 outcome_ref: None,
+                network: None,
+                device_class: None,
+                sink_class: None,
+                script_pointer: None,
             });
         }
         "intent.approved" | "intent.rejected" => {
@@ -673,6 +765,19 @@ fn sha256_hex(bytes: &[u8]) -> String {
         out.push_str(&format!("{byte:02x}"));
     }
     out
+}
+
+fn intent_to_request(intent: &Intent) -> IntentRequest {
+    IntentRequest {
+        kind: intent.kind,
+        connector: intent.connector.clone(),
+        vendor_decision_id: intent.vendor_decision_id.clone(),
+        member_data: None,
+        network: intent.network,
+        device_class: intent.device_class.clone(),
+        sink_class: intent.sink_class,
+        script_pointer: intent.script_pointer.clone(),
+    }
 }
 
 /// `quay export --ledger <ledger.json>`

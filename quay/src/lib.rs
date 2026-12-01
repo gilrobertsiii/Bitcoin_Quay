@@ -1,15 +1,16 @@
 mod error;
 mod ledger;
+mod mining;
 mod profile;
 mod types;
 
 pub use error::QuayError;
 pub use ledger::{Ledger, actor, approvals_command, export_command, run_command, verify_command};
 pub use profile::{
-    ALPHA_STABLE_CHANNELS, CrosswalkEntry, KNOWN_ALPHA_FEATURES, Profile, UNIT_USD,
+    ALPHA_STABLE_CHANNELS, CrosswalkEntry, KNOWN_ALPHA_FEATURES, MiningLimits, Profile, UNIT_USD,
     is_destination_name, is_unit_name,
 };
 pub use types::{
-    ActionKind, Actor, Decision, EvidenceEvent, GovernedRequest, Intent, IntentRequest, Outcome,
-    Role, Shape, Status, Threshold, VerifyReport,
+    ActionKind, Actor, Decision, EvidenceEvent, GovernedRequest, Intent, IntentRequest,
+    MiningNetwork, Outcome, Role, Shape, SinkClass, Status, Threshold, VerifyReport,
 };

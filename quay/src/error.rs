@@ -38,6 +38,14 @@ pub enum QuayError {
     MissingOutcomeRef,
     AttestationClaim,
     Tampered(String),
+    MiningProfileMissing,
+    MissingMiningNetwork,
+    MissingDeviceClass,
+    MissingSinkClass,
+    MissingScriptPointer,
+    DeviceClassRefused(String),
+    MiningCapExceeded { network: String, max: u32 },
+    CommonsPoolNetworkRefused { network: String },
     Profile(String),
     Ledger(String),
     Io(std::io::Error),
@@ -123,6 +131,34 @@ impl Display for QuayError {
                 "A profile cannot claim a certification. Set attestation to false or omit it."
             ),
             QuayError::Tampered(message) => write!(f, "Evidence does not verify: {message}"),
+            QuayError::MiningProfileMissing => write!(
+                f,
+                "A profile that lists mining connectors must include a [mining] table."
+            ),
+            QuayError::MissingMiningNetwork => {
+                write!(f, "A mining integration intent needs a network.")
+            }
+            QuayError::MissingDeviceClass => {
+                write!(f, "A mining-device intent needs a device_class.")
+            }
+            QuayError::MissingSinkClass => {
+                write!(f, "A mining integration intent needs a sink_class.")
+            }
+            QuayError::MissingScriptPointer => {
+                write!(f, "A mining integration intent needs a non-empty script_pointer.")
+            }
+            QuayError::DeviceClassRefused(class) => write!(
+                f,
+                "Device class `{class}` is outside the profile mining allowance."
+            ),
+            QuayError::MiningCapExceeded { network, max } => write!(
+                f,
+                "The profile allows at most {max} approved mining-device intent(s) on {network}."
+            ),
+            QuayError::CommonsPoolNetworkRefused { network } => write!(
+                f,
+                "Commons Pool membership is not allowed on network `{network}` for this profile."
+            ),
             QuayError::Profile(message) => write!(f, "Profile could not be loaded: {message}"),
             QuayError::Ledger(message) => write!(f, "Ledger could not be read: {message}"),
             QuayError::Io(err) => write!(f, "Ledger file could not be read: {err}"),

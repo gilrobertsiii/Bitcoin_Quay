@@ -18,6 +18,16 @@ pub struct CrosswalkEntry {
     pub criteria: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct MiningLimits {
+    pub device_class: String,
+    pub max_mainnet_devices: u32,
+    pub max_signet_devices: u32,
+    pub max_testnet_devices: u32,
+    pub max_regtest_devices: u32,
+    pub commons_pool_networks: Vec<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Profile {
     pub name: String,
@@ -30,6 +40,7 @@ pub struct Profile {
     pub alpha_features: Vec<String>,
     pub thresholds: Vec<Threshold>,
     pub crosswalk: Vec<CrosswalkEntry>,
+    pub mining: Option<MiningLimits>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -52,6 +63,8 @@ struct ProfileFile {
     attestation: bool,
     #[serde(default)]
     crosswalk: Vec<CrosswalkFile>,
+    #[serde(default)]
+    mining: Option<MiningLimits>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -77,6 +90,10 @@ impl Profile {
         }
         if file.name.trim().is_empty() {
             return Err(QuayError::Profile("name is empty".to_string()));
+        }
+        let lists_mining = crate::mining::profile_lists_mining_connector(&file.connectors);
+        if lists_mining && file.mining.is_none() {
+            return Err(QuayError::MiningProfileMissing);
         }
 
         unique("destinations", &file.destinations)?;
@@ -163,6 +180,7 @@ impl Profile {
                     criteria: entry.criteria,
                 })
                 .collect(),
+            mining: file.mining,
         })
     }
 

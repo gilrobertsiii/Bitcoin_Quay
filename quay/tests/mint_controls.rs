@@ -524,6 +524,10 @@ fn integration_requests_still_refuse_member_data() {
                 connector: Some("core-query".to_string()),
                 vendor_decision_id: Some("vd-1".to_string()),
                 member_data: Some("member 42".to_string()),
+                network: None,
+                device_class: None,
+                sink_class: None,
+                script_pointer: None,
             },
             T0,
         )

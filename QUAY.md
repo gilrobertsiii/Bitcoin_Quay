@@ -31,6 +31,7 @@ The crate records intents and decisions:
 - Viewer and Examiner cannot create or decide.
 - Evidence is append-only: actor, action, time, and vendor decision id.
 - Integrations must name a connector on the profile allowlist.
+- Mining enrollments use the same integration kind: connectors `mining-device`, `commons-pool`, `datum`, and `mining-vendor`, with network caps and coinbase sink pointers (`byo` | `vault` | `till` plus `script_pointer`). Quay does not run a pool or hold keys.
 - Treasury intents (vault rebalance, till sweep, keyset rotation, issuance halt and resume, threshold release) name a destination from the profile allowlist, never a raw address.
 - Only Compliance can decide a threshold release.
 - A Service actor can record what happened to an approved intent. It cannot create or decide intents.
@@ -46,7 +47,8 @@ cargo run --manifest-path quay/Cargo.toml -- approvals --ledger ledger.json
 
 Profiles:
 
-- `quay/profiles/credit-union.toml` — exam evidence, masked member data, vendor decision ids, three named connectors.
+- `quay/profiles/credit-union.toml` — exam evidence, masked member data, vendor decision ids, core connectors plus mining harbor connectors; credit-union `[mining]` sets mainnet device cap to 0 and one Bitaxe-class device per signet, testnet, and regtest.
+- `quay/MINING.md` — mining overlay lanes, caps, and coinbase sink pointers (control design, not a mining product).
 - `quay/profiles/soc-crosswalk.toml` — the same control set, plus criteria an auditor can test. `attestation = true` is rejected at load.
 - `quay/profiles/credit-union-mint.toml` — the lab profile for `mint/`: governed treasury intents, named destinations, units, thresholds, and alpha features.
 

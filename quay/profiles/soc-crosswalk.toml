@@ -2,8 +2,24 @@ name = "soc-crosswalk"
 mask_member_data = true
 require_vendor_decision_id = true
 allowed_kinds = ["integration"]
-connectors = ["core-query", "sanctions-vendor", "processor-decision"]
+connectors = [
+    "core-query",
+    "sanctions-vendor",
+    "processor-decision",
+    "mining-device",
+    "commons-pool",
+    "datum",
+    "mining-vendor",
+]
 attestation = false
+
+[mining]
+device_class = "bitaxe"
+max_mainnet_devices = 0
+max_signet_devices = 1
+max_testnet_devices = 1
+max_regtest_devices = 1
+commons_pool_networks = ["signet"]
 
 [[crosswalk]]
 control = "dual-control"
@@ -20,3 +36,7 @@ criteria = "External systems are limited to connectors named in the profile. An 
 [[crosswalk]]
 control = "examiner-read-only"
 criteria = "The Examiner role can be given the evidence export. That role cannot create or decide an intent."
+
+[[crosswalk]]
+control = "mining-device-caps"
+criteria = "Approved mining-device intents are counted per network. The profile [mining] table sets max devices; create and approve both refuse when the cap is reached."

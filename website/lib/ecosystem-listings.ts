@@ -63,4 +63,19 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
     quayFit:
       "Listed in BTCDecoded/blvm registry/modules.json; loads like blvm-payment. Useful beside Quay when boards want minimal archival without forking the node kernel.",
   },
+  {
+    id: "mining-harbor",
+    name: "Mining harbor",
+    tagline:
+      "Quay overlay for desk-scale mining literacy: dual-controlled enrollments for Bitaxe-class hardware, Commons Pool membership, DATUM interop, and hosted-vendor linkage — with per-network device caps and coinbase sink pointers. Not a pool, not key custody, not hashrate for sale.",
+    status: "alpha",
+    githubUrl: "https://github.com/gilrobertsiii/Bitcoin_Quay/tree/main/quay",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/MINING.md",
+    license: "MIT",
+    quayFit:
+      "Lives in the quay/ crate: profile connectors mining-device, commons-pool, datum, and mining-vendor; [mining] caps; BYO, vault, or till script pointers in the evidence ledger. Operators wire upstream ckpool, Commons Pool, or DATUM separately.",
+    note:
+      "Credit-union profile defaults to zero mainnet Bitaxe devices; signet Commons Pool membership is the primary lab path today.",
+  },
 ] as const;
