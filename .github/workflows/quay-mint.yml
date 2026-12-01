@@ -1,0 +1,91 @@
+name: Quay and mint
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "quay/**"
+      - "mint/**"
+      - "rust-toolchain.toml"
+      - ".github/workflows/quay-mint.yml"
+  pull_request:
+    paths:
+      - "quay/**"
+      - "mint/**"
+      - "rust-toolchain.toml"
+      - ".github/workflows/quay-mint.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quay-mint-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  quay:
+    name: quay kernel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: quay -> target
+      - name: fmt
+        run: cargo fmt --manifest-path quay/Cargo.toml --check
+      - name: clippy
+        run: cargo clippy --manifest-path quay/Cargo.toml --all-targets -- -D warnings
+      - name: test
+        run: cargo test --manifest-path quay/Cargo.toml
+
+  mint:
+    name: mint workspace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install protoc
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - name: Install toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mint -> target
+      - name: fmt
+        run: cargo fmt --manifest-path mint/Cargo.toml --all --check
+      - name: clippy
+        run: cargo clippy --manifest-path mint/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: test (default features)
+        run: cargo test --manifest-path mint/Cargo.toml --workspace
+      - name: check (alpha-stable-channels compiled in, still inactive)
+        run: cargo test --manifest-path mint/Cargo.toml -p quay-mintd --features alpha-stable-channels
+
+  regtest-e2e:
+    name: regtest end-to-end
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    needs: [quay, mint]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install protoc
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - name: Install toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            mint -> target
+      - name: Build blvm
+        run: cargo build --release --locked
+      - name: Run regtest scenarios against blvm
+        run: mint/lab/regtest-e2e.sh

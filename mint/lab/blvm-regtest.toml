@@ -1,0 +1,25 @@
+# BLVM node for the enclosed-mint lab. Regtest only.
+# Start: blvm --network regtest --config mint/lab/blvm-regtest.toml --data-dir <dir>
+listen_addr = "127.0.0.1:18444"
+transport_preference = "tcponly"
+protocol_version = "regtest"
+enable_self_advertisement = false
+
+[rpc]
+# The mint, the vault gate, the auditor, LDK, and BDK all poll this node.
+# BLVM's default of 10 connections per IP per minute is too low for that.
+max_connections_per_ip_per_minute = 6000
+ip_rate_limit_burst = 1000
+ip_rate_limit_rate = 1000
+
+[dos_protection]
+max_connections_per_window = 10000
+window_seconds = 60
+
+[modules]
+enabled = true
+modules_dir = "modules"
+data_dir = "data/modules"
+socket_dir = "data/modules/sockets"
+# The lab watches the chain over RPC and needs no modules. See docs/SPIKES.md.
+enabled_modules = []

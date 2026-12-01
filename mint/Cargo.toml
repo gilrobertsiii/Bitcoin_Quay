@@ -1,0 +1,58 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/mint-core",
+    "crates/quay-mintd",
+    "crates/mint-vault",
+    "crates/mint-auditor",
+    "crates/mint-lab",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+license = "MIT"
+publish = false
+repository = "https://github.com/gilrobertsiii/Bitcoin_Quay"
+
+[workspace.dependencies]
+quay = { path = "../quay" }
+mint-core = { path = "crates/mint-core" }
+quay-mintd = { path = "crates/quay-mintd", default-features = false }
+mint-vault = { path = "crates/mint-vault" }
+mint-auditor = { path = "crates/mint-auditor" }
+
+# Cashu CDK. Exact pins: CDK is 0.x and changes its API between minor releases.
+cdk = { version = "=0.18.3", default-features = false, features = ["mint", "wallet"] }
+cdk-common = { version = "=0.18.3" }
+cdk-sqlite = { version = "=0.18.3" }
+cdk-axum = { version = "=0.18.3", default-features = false }
+cdk-fake-wallet = { version = "=0.18.3" }
+cdk-ldk-node = { version = "=0.18.3" }
+cdk-bdk = { version = "=0.18.3" }
+cdk-signatory = { version = "=0.18.3" }
+cdk-http-client = { version = "=0.18.3" }
+
+# Versions match what CDK already pulls in, so the tree carries one copy of each.
+bitcoin = { version = "0.32", features = ["serde", "rand-std"] }
+miniscript = { version = "12.3", features = ["serde"] }
+bip39 = "2.2"
+rusqlite = { version = "0.31", features = ["bundled"] }
+axum = "0.8"
+tower = "0.5"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "2"
+async-trait = "0.1"
+sha2 = "0.10"
+fd-lock = "4"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+rand = "0.8"
