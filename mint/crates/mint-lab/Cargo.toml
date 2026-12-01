@@ -14,7 +14,7 @@ path = "src/bin/quay-lab.rs"
 
 [features]
 # Runs the scenarios against a live BLVM regtest node. See lab/regtest-e2e.sh.
-regtest-e2e = []
+regtest-e2e = ["quay-mintd/ldk", "quay-mintd/bdk", "dep:ldk-node"]
 
 [dependencies]
 quay.workspace = true
@@ -27,6 +27,8 @@ cdk-common.workspace = true
 cdk-sqlite.workspace = true
 cdk-http-client.workspace = true
 cdk-fake-wallet.workspace = true
+# The lab LP: a second LDK node, same version CDK uses.
+ldk-node = { version = "0.7", optional = true }
 async-trait.workspace = true
 bitcoin.workspace = true
 bip39.workspace = true

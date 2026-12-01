@@ -112,7 +112,7 @@ impl EnclosedMint {
                 )));
             }
         }
-        for (name, _) in &config.destinations {
+        for name in config.destinations.keys() {
             if !profile.destinations().contains(name) {
                 return Err(MintdError::Invalid(format!(
                     "destination `{name}` is not in the Quay profile `{}`",
@@ -663,6 +663,27 @@ impl EnclosedMint {
             doors,
             open_operations: self.store.bindings(Some(BindingState::Open))?.len(),
         })
+    }
+
+    /// The mint's own LDK node id, when the Lightning door is LDK.
+    pub fn lightning_node_id(&self) -> Option<String> {
+        #[cfg(feature = "ldk")]
+        {
+            self.built
+                .ldk
+                .as_ref()
+                .map(|node| node.node().node_id().to_string())
+        }
+        #[cfg(not(feature = "ldk"))]
+        {
+            None
+        }
+    }
+
+    /// Stops CDK and its payment backends, including any LDK node.
+    pub async fn shutdown(&self) -> Result<(), MintdError> {
+        self.mint.stop().await?;
+        Ok(())
     }
 
     /// The till destination name, when the config has one.

@@ -2524,6 +2524,7 @@ dependencies = [
  "cdk-fake-wallet",
  "cdk-http-client",
  "cdk-sqlite",
+ "ldk-node",
  "mint-auditor",
  "mint-core",
  "mint-vault",

@@ -19,11 +19,39 @@ Tested against this fork's `blvm` release build on regtest. The config is [`lab/
 - BLVM limits RPC connections to 10 per IP per minute by default. The lab config raises `[rpc] max_connections_per_ip_per_minute` and `[dos_protection] max_connections_per_window`. `RpcChain` also keeps one pooled HTTP client so it reuses connections.
 - The `blvm-index` 0.1.4 and `blvm-miniscript` 0.1.11 release binaries download and verify, but exit with status 101 right after the module handshake with this node build. Loading them also needs `modules.allow_unsigned_modules = true`. So in this lab there is no blvm-index Esplora listener and no `analyzepsbt`.
 
+- BLVM answers RPC a few seconds before its chainstate is ready. Until then, `getblockchaininfo` fails with "chain is not initialized". The lab script waits for the chain name before running anything.
+
 What the build does as a result:
 
 - **Watch-only views.** The vault, the gate, and the auditor use `mint_core::chain::ScriptWatcher`. It follows scripts by scanning raw blocks over RPC, so no index module is needed.
 - **PSBT checks.** `vault-gate` analyzes PSBTs locally with rust-miniscript. The finalizer runs the miniscript interpreter before anything is broadcast.
-- **LDK and BDK.** The `ldk` and `bdk` backends are configured with BLVM's RPC, through `ChainSource::BitcoinRpc` and `bitcoin-rpc`. The regtest end-to-end job ([`lab/regtest-e2e.sh`](../lab/regtest-e2e.sh)) exercises them against a live node. Default CI uses CDK's fake backends and the in-memory chain.
+- **Live-node checks.** [`lab/regtest-e2e.sh`](../lab/regtest-e2e.sh) starts BLVM and runs `crates/mint-lab/tests/regtest.rs`. BLVM accepts and mines the gate's BitVault B-SSL script-path spend after the delay, and the user fallback spend (keys A and B, no co-signer) after its timelock.
+
+### LDK on BLVM
+
+What works:
+
+- The mint starts on its real LDK backend through `ChainSource::BitcoinRpc`, and the admin API reports the LDK door.
+- A second LDK node, the lab LP, syncs its on-chain wallet from BLVM.
+- The LP opens a channel to the mint. BLVM accepts the funding transaction into its mempool.
+
+What does not work yet:
+
+- BLVM's block template leaves the funding transaction out, even after `prioritisetransaction`.
+  - The transaction pays LDK's fallback fee rate, about 1 sat/vB of virtual size.
+  - `estimatesmartfee` has no data on a fresh regtest chain, so LDK falls back.
+  - The vault spends the gate broadcasts pay more and are mined in the next block.
+  - The likely cause is that BLVM's template minimum is applied to full size rather than virtual size.
+- The full Lightning scenario (channel open, member receive, member pay) is written in `regtest.rs` and marked `#[ignore]` until BLVM mines it.
+- With two LDK nodes starting at once against one BLVM node, LDK's first fee-estimate update can time out. The lab script runs the live tests one at a time.
+
+### BDK on BLVM
+
+- `cdk-bdk` with `bitcoin-rpc` does not start against BLVM. Creating a fresh wallet fails with "Failed to determine the Bitcoin Core chain tip for a fresh wallet: the JSON result had an unexpected structure". BLVM's RPC replies are JSON-RPC 2.0, and some result shapes differ from Bitcoin Core's.
+- Until that is resolved, the on-chain door on regtest uses CDK's fake on-chain backend. The till's watch-only view, which reads blocks with our own scanner, is not affected.
+- Signet deployments can still point `cdk-bdk` at a Bitcoin Core-compatible node.
+
+Default CI uses CDK's fake backends and the in-memory chain.
 
 ## BitVault
 

@@ -1,3 +1,6 @@
+// Handlers return a ready axum Response as their error type.
+#![allow(clippy::result_large_err)]
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
