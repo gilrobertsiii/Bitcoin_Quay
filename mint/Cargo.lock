@@ -2508,6 +2508,23 @@ version = "0.1.0"
 [[package]]
 name = "mint-vault"
 version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "bitcoin",
+ "miniscript",
+ "mint-core",
+ "quay",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "toml",
+ "tracing",
+ "tracing-subscriber",
+]
 
 [[package]]
 name = "mio"
