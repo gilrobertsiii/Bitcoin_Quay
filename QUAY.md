@@ -49,7 +49,7 @@ Profiles:
 
 - `quay/profiles/credit-union.toml` — exam evidence, masked member data, vendor decision ids, core connectors plus mining harbor connectors; credit-union `[mining]` sets mainnet device cap to 0 and one Bitaxe-class device per signet, testnet, and regtest.
 - `quay/MINING.md` — mining overlay lanes, caps, and coinbase sink pointers (control design, not a mining product).
-- `quay/CONNECTORS.md` — shipped connector names and reserved future lanes. `zeus-ln` is ZEUS Wallet as a Lightning provider selector; it is not on shipped allowlists and is not a member wallet.
+- `quay/CONNECTORS.md` — shipped connector names and reserved future lanes. `zeus-ln` is ZEUS Wallet as a bring-your-own member wallet that attaches to the mint Lightning door over BOLT11; it is not on shipped allowlists.
 - `quay/profiles/soc-crosswalk.toml` — the same control set, plus criteria an auditor can test. `attestation = true` is rejected at load.
 - `quay/profiles/credit-union-mint.toml` — the lab profile for `mint/`: governed treasury intents, named destinations, units, thresholds, and alpha features.
 

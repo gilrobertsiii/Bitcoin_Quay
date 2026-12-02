@@ -1,6 +1,6 @@
 use quay::{
-    ActionKind, Decision, FUTURE_CONNECTORS, IntentRequest, Ledger, Profile, QuayError, Role,
-    ZEUS_LN, actor, is_future_connector,
+    ActionKind, BYO_WALLETS, Decision, FUTURE_CONNECTORS, IntentRequest, Ledger, Profile,
+    QuayError, Role, ZEUS_LN, actor, is_byo_wallet_connector, is_future_connector,
 };
 
 fn profile_path(name: &str) -> String {
@@ -13,8 +13,12 @@ fn load(name: &str) -> Profile {
 
 #[test]
 fn shipped_profiles_do_not_list_future_connectors() {
-    assert_eq!(FUTURE_CONNECTORS, &[ZEUS_LN]);
+    assert_eq!(BYO_WALLETS, &[ZEUS_LN]);
+    assert_eq!(FUTURE_CONNECTORS, BYO_WALLETS);
+    assert!(is_byo_wallet_connector(ZEUS_LN));
     assert!(is_future_connector(ZEUS_LN));
+    assert!(!is_byo_wallet_connector("ldk-lightning"));
+    assert!(!is_byo_wallet_connector("cdk-mint"));
 
     for name in ["credit-union", "credit-union-mint", "soc-crosswalk"] {
         let profile = load(name);

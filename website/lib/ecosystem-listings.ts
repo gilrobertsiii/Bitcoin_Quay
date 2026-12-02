@@ -38,7 +38,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
     id: "zeus-ln",
     name: "ZEUS Wallet",
     tagline:
-      "Open-source self-custodial Bitcoin and Lightning wallet. Reserved as a future Quay Lightning provider selector (`zeus-ln`) for a desk-side sidecar — not a member wallet and not a public Cashu mint.",
+      "Open-source self-custodial Bitcoin and Lightning wallet. Reserved as `zeus-ln`, a bring-your-own wallet for credit-union members who already hold ZEUS — it attaches to the mint Lightning door over BOLT11, not the Cashu API.",
     status: "pre-alpha",
     githubUrl: "https://github.com/ZeusLN/zeus",
     websiteUrl: "https://zeusln.com",
@@ -46,9 +46,9 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
     license: "AGPL-3.0-or-later",
     quayFit:
-      "Future connector profile: dual-controlled enrollment of ZEUS as a Lightning provider selector that only talks through the kernel allowlist. Shipped profiles do not list `zeus-ln`. Quay still refuses freeform send, member-held Cashu notes, and pointing ZEUS at the enclosed mint.",
+      "Future connector: dual-controlled enrollment of ZEUS as a member BYO Lightning wallet. Member payments still go through core operation ids; the Lightning desk holds the mint notes; ZEUS pays or is paid the invoice. Shipped profiles do not list `zeus-ln`. Outside wallet builders can follow the same lane.",
     note:
-      "A listing here does not authorize the connector. No sidecar ships in this tree. Lab mint remains desk-only on regtest/signet.",
+      "A listing here does not authorize the connector. No sidecar ships in this tree. The Cashu API stays desk-only. Lab mint remains on regtest/signet.",
   },
   {
     id: "anti-fraud-circle",

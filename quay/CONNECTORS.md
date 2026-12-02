@@ -20,37 +20,37 @@ This describes control design. It is not a certification, and it is not an endor
 
 `stable-channels-lsp` is the Stable Channels alpha door. It is not on shipped profiles. Activation needs the three locks in [`mint/README.md`](../mint/README.md).
 
-## Future (reserved, not shipped)
+## Bring-your-own wallets (future)
 
-| Connector | Product | Purpose when a sidecar exists |
-|-----------|---------|-------------------------------|
-| `zeus-ln` | [ZEUS Wallet](https://zeusln.com/) (AGPL-3.0-or-later) | Lightning **provider selector** for institutional Lightning ops. Dual-controlled enrollment only. |
+Members who already have a self-custodial wallet can settle with a credit union **without depositing that wallet into the mint**. The mint still holds notes only at institutional desks. Member balances stay in core banking. Every Lightning movement still carries a core operation id.
 
-ZEUS is a self-custodial Bitcoin and Lightning wallet. The reserved connector is **not** a member wallet, **not** a public Cashu mint URL, and **not** a replacement for `ldk-lightning`.
+The attachment point is the mint Lightning door (`ldk-lightning`), over BOLT11:
 
-Members never hold Cashu notes. Desk wallets reach the enclosed mint with a service token. `quay/` and `website/` never hold keys. `mint/` still refuses mainnet.
+1. The core opens a receive or pay operation.
+2. The Lightning desk takes a mint or melt quote under that id.
+3. The member's wallet pays, or is paid, the invoice.
+4. The desk issues or melts notes. The member never holds those notes.
 
-### What `zeus-ln` may become
+Outside builders enroll another wallet the same way: pick a kebab-case connector name, dual-control it as an integration, and keep it off the Cashu API.
 
-A separate process (like `blvm-payment`) that:
+| Connector | Product | Attach at |
+|-----------|---------|-----------|
+| `zeus-ln` | [ZEUS Wallet](https://zeusln.com/) (AGPL-3.0-or-later) | Mint Lightning door, BOLT11 |
 
-- Appears on a profile allowlist only after an operator adds `zeus-ln`
-- Creates and decides **integration** intents through the kernel
-- Lets Lightning ops staff use ZEUS as a remote view of an **institution** Lightning node the mint already runs, or as a named provider the enclosure can select
-- Stays on regtest or signet while it talks to `mint/`
+`zeus-ln` is **not** a replacement for `ldk-lightning`. ZEUS is the member's existing wallet. `ldk-lightning` is the mint's own Lightning node.
 
 ### Out of scope
 
-- Pointing ZEUS Cashu settings at the enclosed mint
-- Member-held notes or a consumer wallet product
+- Pointing ZEUS Cashu settings at the enclosed mint, or handing ZEUS a desk service token
+- Member-held mint notes
 - Freeform send, NWC/LNDHub attached to mint LDK, or mainnet mint
 - Key custody in `quay/` or `website/`
 - PAN storage or ACH file generation
 
 ### Activation
 
-1. Add `zeus-ln` to a profile `connectors` list (the kernel then accepts integration intents).
-2. Ship a sidecar that only talks through that allowlist.
-3. Keep the mint desk-only.
+1. Add `zeus-ln` (or another BYO wallet name) to a profile `connectors` list.
+2. Ship a sidecar that coordinates invoices between the Lightning desk and the member wallet, and only talks through that allowlist.
+3. Keep the Cashu API desk-only.
 
 Until then, shipped profiles refuse `zeus-ln` as an unknown connector. The ecosystem directory may list ZEUS; a listing is not an allowlist entry.

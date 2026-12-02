@@ -22,8 +22,9 @@ connectors = [
     "bitvault-vault",
     "descriptor-vault",
 ]
-# `zeus-ln` (ZEUS Wallet) is reserved as a future Lightning provider
-# selector. Do not list it until a sidecar exists. See CONNECTORS.md.
+# `zeus-ln` (ZEUS Wallet) is reserved as a bring-your-own member wallet
+# that attaches to the mint Lightning door over BOLT11. Do not list it
+# until a sidecar exists. See CONNECTORS.md.
 
 # Treasury moves name one of these. The mint config maps each name to an
 # address it controls; an intent can never carry a raw address or invoice.
