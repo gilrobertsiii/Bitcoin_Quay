@@ -44,12 +44,8 @@ pub fn validate_mining_request(
     intents: &[Intent],
     approving_intent_id: Option<&str>,
 ) -> Result<(), QuayError> {
-    let network = request
-        .network
-        .ok_or(QuayError::MissingMiningNetwork)?;
-    let sink_class = request
-        .sink_class
-        .ok_or(QuayError::MissingSinkClass)?;
+    let network = request.network.ok_or(QuayError::MissingMiningNetwork)?;
+    let sink_class = request.sink_class.ok_or(QuayError::MissingSinkClass)?;
     let script = request
         .script_pointer
         .as_deref()
@@ -106,10 +102,7 @@ pub fn validate_mining_request(
 }
 
 pub fn mining_detail(request: &IntentRequest, connector: &str) -> String {
-    let network = request
-        .network
-        .map(|n| n.to_string())
-        .unwrap_or_default();
+    let network = request.network.map(|n| n.to_string()).unwrap_or_default();
     let sink = request
         .sink_class
         .map(|s| s.to_string())
@@ -117,7 +110,9 @@ pub fn mining_detail(request: &IntentRequest, connector: &str) -> String {
     let script = request.script_pointer.as_deref().unwrap_or("");
     let device = request.device_class.as_deref().unwrap_or("");
     if connector == MINING_DEVICE {
-        format!("connector={connector} network={network} class={device} sink={sink} script={script}")
+        format!(
+            "connector={connector} network={network} class={device} sink={sink} script={script}"
+        )
     } else {
         format!("connector={connector} network={network} sink={sink} script={script}")
     }

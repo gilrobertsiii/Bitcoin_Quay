@@ -1,10 +1,12 @@
 mod error;
+mod future;
 mod ledger;
 mod mining;
 mod profile;
 mod types;
 
 pub use error::QuayError;
+pub use future::{FUTURE_CONNECTORS, ZEUS_LN, is_future_connector};
 pub use ledger::{Ledger, actor, approvals_command, export_command, run_command, verify_command};
 pub use profile::{
     ALPHA_STABLE_CHANNELS, CrosswalkEntry, KNOWN_ALPHA_FEATURES, MiningLimits, Profile, UNIT_USD,

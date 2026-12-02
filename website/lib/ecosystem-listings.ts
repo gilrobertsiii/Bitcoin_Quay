@@ -35,6 +35,22 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "Also ships mint-vault (BitVault B-SSL and descriptor vault-gate), mint-auditor, and mint-lab. Not for production member data.",
   },
   {
+    id: "zeus-ln",
+    name: "ZEUS Wallet",
+    tagline:
+      "Open-source self-custodial Bitcoin and Lightning wallet. Reserved as a future Quay Lightning provider selector (`zeus-ln`) for a desk-side sidecar — not a member wallet and not a public Cashu mint.",
+    status: "pre-alpha",
+    githubUrl: "https://github.com/ZeusLN/zeus",
+    websiteUrl: "https://zeusln.com",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
+    license: "AGPL-3.0-or-later",
+    quayFit:
+      "Future connector profile: dual-controlled enrollment of ZEUS as a Lightning provider selector that only talks through the kernel allowlist. Shipped profiles do not list `zeus-ln`. Quay still refuses freeform send, member-held Cashu notes, and pointing ZEUS at the enclosed mint.",
+    note:
+      "A listing here does not authorize the connector. No sidecar ships in this tree. Lab mint remains desk-only on regtest/signet.",
+  },
+  {
     id: "anti-fraud-circle",
     name: "Anti-Fraud Circle",
     tagline:

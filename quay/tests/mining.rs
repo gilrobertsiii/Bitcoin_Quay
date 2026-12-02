@@ -32,12 +32,7 @@ fn mining_device(
 #[test]
 fn credit_union_profile_lists_mining_connectors_and_limits() {
     let profile = Profile::load(profile_path("credit-union")).expect("profile");
-    for name in [
-        "mining-device",
-        "commons-pool",
-        "datum",
-        "mining-vendor",
-    ] {
+    for name in ["mining-device", "commons-pool", "datum", "mining-vendor"] {
         assert!(
             profile.connectors.iter().any(|c| c == name),
             "missing connector {name}"
@@ -96,12 +91,7 @@ fn signet_bitaxe_cap_one_at_create_and_approve() {
         )
         .expect("first create");
     ledger
-        .decide(
-            &checker,
-            &first,
-            Decision::Approve,
-            "2026-12-01T12:05:00Z",
-        )
+        .decide(&checker, &first, Decision::Approve, "2026-12-01T12:05:00Z")
         .expect("approve first");
 
     let err = ledger
@@ -266,12 +256,7 @@ fn commons_pool_mainnet_refused_signet_succeeds() {
         )
         .expect("signet commons");
     ledger
-        .decide(
-            &checker,
-            &id,
-            Decision::Approve,
-            "2026-12-01T12:05:00Z",
-        )
+        .decide(&checker, &id, Decision::Approve, "2026-12-01T12:05:00Z")
         .expect("approve");
     assert_eq!(
         ledger

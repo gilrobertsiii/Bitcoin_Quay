@@ -43,6 +43,7 @@ flowchart LR
   - Value comes in only as a vault rebalance: the mint quote's operation id is the intent id.
   - Value leaves only as a till sweep, to an address of the named vault.
 - **Member payments.** Lightning payments for members enter only through core operation ids.
+- **ZEUS Wallet.** `zeus-ln` is reserved as a future Lightning provider selector for a desk-side sidecar. It is not on this profile, not a member wallet, and not a public Cashu mint. See [`quay/CONNECTORS.md`](../quay/CONNECTORS.md).
 
 ### Controls taken from GNU Taler
 

@@ -365,23 +365,22 @@ impl Ledger {
         if intent.maker_id == actor.id {
             return Err(QuayError::SelfApproval);
         }
-        if decision == Decision::Approve {
-            if let Some(connector) = intent.connector.as_deref()
-                && is_mining_connector(connector)
-            {
-                let limits = self
-                    .mining
-                    .as_ref()
-                    .ok_or(QuayError::MiningProfileMissing)?;
-                let request = intent_to_request(intent);
-                mining::validate_mining_request(
-                    connector,
-                    &request,
-                    limits,
-                    &self.intents,
-                    Some(intent_id),
-                )?;
-            }
+        if decision == Decision::Approve
+            && let Some(connector) = intent.connector.as_deref()
+            && is_mining_connector(connector)
+        {
+            let limits = self
+                .mining
+                .as_ref()
+                .ok_or(QuayError::MiningProfileMissing)?;
+            let request = intent_to_request(intent);
+            mining::validate_mining_request(
+                connector,
+                &request,
+                limits,
+                &self.intents,
+                Some(intent_id),
+            )?;
         }
         if intent.kind.compliance_decides() && actor.role != Role::Compliance {
             return Err(QuayError::ComplianceDecides(intent.kind));

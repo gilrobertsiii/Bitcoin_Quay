@@ -4,7 +4,7 @@ Compliance-oriented fork of [BTCDecoded/blvm](https://github.com/BTCDecoded/blvm
 
 Profiles describe control design. This project does **not** claim SOC, PCI, or NACHA certification.
 
-See [QUAY.md](QUAY.md) for the fork layout, upstream merge rules, and what Quay refuses (freeform send, PAN, ACH file generation, and custody outside `mint/`). The mint runs on regtest and signet only.
+See [QUAY.md](QUAY.md) for the fork layout, upstream merge rules, and what Quay refuses (freeform send, PAN, ACH file generation, and custody outside `mint/`). Connector names, including the reserved `zeus-ln` ZEUS Wallet lane, are in [`quay/CONNECTORS.md`](quay/CONNECTORS.md). The mint runs on regtest and signet only.
 
 ## Quick start (Quay)
 

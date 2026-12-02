@@ -44,8 +44,13 @@ pub enum QuayError {
     MissingSinkClass,
     MissingScriptPointer,
     DeviceClassRefused(String),
-    MiningCapExceeded { network: String, max: u32 },
-    CommonsPoolNetworkRefused { network: String },
+    MiningCapExceeded {
+        network: String,
+        max: u32,
+    },
+    CommonsPoolNetworkRefused {
+        network: String,
+    },
     Profile(String),
     Ledger(String),
     Io(std::io::Error),
@@ -145,7 +150,10 @@ impl Display for QuayError {
                 write!(f, "A mining integration intent needs a sink_class.")
             }
             QuayError::MissingScriptPointer => {
-                write!(f, "A mining integration intent needs a non-empty script_pointer.")
+                write!(
+                    f,
+                    "A mining integration intent needs a non-empty script_pointer."
+                )
             }
             QuayError::DeviceClassRefused(class) => write!(
                 f,
