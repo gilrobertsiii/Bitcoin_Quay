@@ -38,7 +38,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
     id: "zeus-ln",
     name: "ZEUS Wallet",
     tagline:
-      "Open-source self-custodial Bitcoin and Lightning wallet. Reserved as `zeus-ln`, a bring-your-own wallet for credit-union members who already hold ZEUS — it attaches to the mint Lightning door over BOLT11, not the Cashu API.",
+      "Open-source self-custodial Bitcoin and Lightning wallet. First reserved bring-your-own name (`zeus-ln`) for members who already hold a wallet — attaches to the mint Lightning door over BOLT11, not the Cashu API. The credit union member app shows only the core rail balance.",
     status: "pre-alpha",
     githubUrl: "https://github.com/ZeusLN/zeus",
     websiteUrl: "https://zeusln.com",
@@ -46,7 +46,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
     license: "AGPL-3.0-or-later",
     quayFit:
-      "Future connector: dual-controlled enrollment of ZEUS as a member BYO Lightning wallet. Member payments still go through core operation ids; the Lightning desk holds the mint notes; ZEUS pays or is paid the invoice. Shipped profiles do not list `zeus-ln`. Outside wallet builders can follow the same lane.",
+      "Future connector: first name in a BYO Lightning catalog. Members keep ZEUS (and later other Lightning wallets) on their device. The credit union's existing member app shows the core rail balance only — not wallet capabilities. Payments still go through core operation ids; the Lightning desk holds the mint notes. Shipped profiles do not list `zeus-ln`. Altcoin wallets are a later lane.",
     note:
       "A listing here does not authorize the connector. No sidecar ships in this tree. The Cashu API stays desk-only. Lab mint remains on regtest/signet.",
   },

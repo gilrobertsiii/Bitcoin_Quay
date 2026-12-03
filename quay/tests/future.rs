@@ -13,6 +13,9 @@ fn load(name: &str) -> Profile {
 
 #[test]
 fn shipped_profiles_do_not_list_future_connectors() {
+    // Catalog: ZEUS first; further Lightning wallets append here.
+    // Altcoin wallets are a later lane and are not on this list.
+    assert_eq!(BYO_WALLETS[0], ZEUS_LN);
     assert_eq!(BYO_WALLETS, &[ZEUS_LN]);
     assert_eq!(FUTURE_CONNECTORS, BYO_WALLETS);
     assert!(is_byo_wallet_connector(ZEUS_LN));
