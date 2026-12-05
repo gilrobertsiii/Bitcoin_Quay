@@ -44,6 +44,7 @@ flowchart LR
   - Value leaves only as a till sweep, to an address of the named vault.
 - **Member payments.** Lightning payments for members enter only through core operation ids.
 - **Bring-your-own wallets.** Members keep the Lightning wallet they already have. The credit union's existing member app shows only the core rail balance — not wallet capabilities. `zeus-ln` is the first reserved name ([ZEUS Wallet](https://zeusln.com/)); more Lightning wallets enroll the same way. They attach to this mint's Lightning door over BOLT11 under a core operation id and never receive a desk token or mint notes. Altcoin wallets are a later lane. See [`quay/CONNECTORS.md`](../quay/CONNECTORS.md).
+- **Mempool.** Desk spends are broadcast into the node mempool. `ChainSource::tx_presence` can ask whether a txid is still there, confirmed, or unknown. Watch-only balances and the auditor still count confirmed blocks only. `mempool-space` is a reserved self-hosted explorer for examiners looking up those txids; it is not on shipped profiles and is not public mempool.space. See [`quay/CONNECTORS.md`](../quay/CONNECTORS.md).
 
 ### Controls taken from GNU Taler
 

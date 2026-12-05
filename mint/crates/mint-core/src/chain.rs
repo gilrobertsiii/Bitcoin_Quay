@@ -12,6 +12,21 @@ use serde_json::{Value, json};
 
 use crate::error::ChainError;
 
+/// Where a transaction sits after a desk broadcast.
+///
+/// Confirmed watchers ([`ScriptWatcher`], the auditor, vault balances) do
+/// not use this. Unconfirmed value is never backing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", tag = "status")]
+pub enum TxPresence {
+    /// The chain source has not seen this txid.
+    Unknown,
+    /// Accepted by the node (or the lab queue), not in a block yet.
+    Mempool,
+    /// Included in a block at `height`.
+    Confirmed { height: u32 },
+}
+
 /// Read access to a Bitcoin node, plus broadcast. The mint, the vault gate,
 /// and the auditor watch the chain through this; none of them needs keys
 /// to do it.
@@ -22,6 +37,8 @@ pub trait ChainSource: Send + Sync {
     async fn tip_height(&self) -> Result<u32, ChainError>;
     async fn block_at(&self, height: u32) -> Result<Block, ChainError>;
     async fn broadcast(&self, tx: &Transaction) -> Result<Txid, ChainError>;
+    /// Look up a txid the desk already broadcast. Does not change balances.
+    async fn tx_presence(&self, txid: &Txid) -> Result<TxPresence, ChainError>;
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -157,6 +174,50 @@ impl ChainSource for RpcChain {
         txid.parse()
             .map_err(|err| ChainError::Decode(format!("txid {txid}: {err}")))
     }
+
+    async fn tx_presence(&self, txid: &Txid) -> Result<TxPresence, ChainError> {
+        match self
+            .call::<Value>("getrawtransaction", json!([txid.to_string(), true]))
+            .await
+        {
+            Ok(value) => presence_from_raw_tx(&value),
+            Err(ChainError::Rpc(message)) if is_missing_tx(&message) => Ok(TxPresence::Unknown),
+            Err(err) => Err(err),
+        }
+    }
+}
+
+fn presence_from_raw_tx(value: &Value) -> Result<TxPresence, ChainError> {
+    if value.is_string() {
+        return Err(ChainError::Decode(
+            "getrawtransaction returned hex; verbose object required".to_string(),
+        ));
+    }
+    let confirmations = value
+        .get("confirmations")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    if confirmations == 0 {
+        return Ok(TxPresence::Mempool);
+    }
+    let height = value
+        .get("blockheight")
+        .and_then(Value::as_u64)
+        .or_else(|| value.get("height").and_then(Value::as_u64));
+    let height = match height {
+        Some(height) => u32::try_from(height).unwrap_or(u32::MAX),
+        None => {
+            return Err(ChainError::Decode(
+                "confirmed getrawtransaction has no blockheight".to_string(),
+            ));
+        }
+    };
+    Ok(TxPresence::Confirmed { height })
+}
+
+fn is_missing_tx(message: &str) -> bool {
+    let lower = message.to_ascii_lowercase();
+    lower.contains("no such") || lower.contains("not found") || lower.contains("missing")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -503,11 +564,31 @@ impl ChainSource for MemoryChain {
         state.mempool.push(tx.clone());
         Ok(txid)
     }
+
+    async fn tx_presence(&self, txid: &Txid) -> Result<TxPresence, ChainError> {
+        let state = self.lock();
+        if state
+            .mempool
+            .iter()
+            .any(|pending| pending.compute_txid() == *txid)
+        {
+            return Ok(TxPresence::Mempool);
+        }
+        for (index, block) in state.blocks.iter().enumerate() {
+            if block.txdata.iter().any(|tx| tx.compute_txid() == *txid) {
+                return Ok(TxPresence::Confirmed {
+                    height: u32::try_from(index).unwrap_or(u32::MAX),
+                });
+            }
+        }
+        Ok(TxPresence::Unknown)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bitcoin::hashes::Hash;
     use bitcoin::transaction::Version;
     use bitcoin::{Amount, Sequence, TxIn, Witness, absolute};
 
@@ -549,15 +630,59 @@ mod tests {
         ));
         chain.mine(3);
         let txid = chain.broadcast(&tx).await.expect("final now");
+        assert_eq!(
+            chain.tx_presence(&txid).await.expect("presence"),
+            TxPresence::Mempool
+        );
+        assert_eq!(chain.mempool_len(), 1);
+        watcher.sync(&chain).await.expect("sync before mine");
+        assert_eq!(watcher.balance_for("vault"), 100_000);
+        assert!(watcher.spending_txids().is_empty());
         assert!(matches!(
             chain.broadcast(&tx).await,
             Err(ChainError::Rejected(_))
         ));
         chain.mine(1);
+        assert_eq!(
+            chain.tx_presence(&txid).await.expect("presence"),
+            TxPresence::Confirmed {
+                height: chain.height()
+            }
+        );
+        assert_eq!(chain.mempool_len(), 0);
         watcher.sync(&chain).await.expect("sync");
         assert_eq!(watcher.balance_for("vault"), 0);
         assert_eq!(watcher.balance_for("till"), 90_000);
         assert_eq!(watcher.spending_txids(), vec![txid]);
         assert!(!chain.is_unspent(&funded));
+    }
+
+    #[test]
+    fn verbose_raw_tx_maps_mempool_and_confirmed() {
+        assert_eq!(
+            presence_from_raw_tx(&json!({"confirmations": 0})).expect("mempool"),
+            TxPresence::Mempool
+        );
+        assert_eq!(
+            presence_from_raw_tx(&json!({"confirmations": 3, "blockheight": 12})).expect("block"),
+            TxPresence::Confirmed { height: 12 }
+        );
+        assert!(presence_from_raw_tx(&json!("deadbeef")).is_err());
+        assert!(presence_from_raw_tx(&json!({"confirmations": 1})).is_err());
+        assert!(is_missing_tx(
+            "getrawtransaction: No such mempool or blockchain transaction"
+        ));
+        assert!(is_missing_tx("Transaction not found"));
+        assert!(!is_missing_tx("connection refused"));
+    }
+
+    #[tokio::test]
+    async fn unknown_txid_is_not_in_the_lab_mempool() {
+        let chain = MemoryChain::new();
+        let missing = Txid::from_byte_array([7; 32]);
+        assert_eq!(
+            chain.tx_presence(&missing).await.expect("presence"),
+            TxPresence::Unknown
+        );
     }
 }

@@ -26,6 +26,11 @@ connectors = [
 # keep ZEUS (and later other Lightning wallets) on their own device. The
 # credit union member app shows only the core rail balance. Do not list
 # `zeus-ln` until a sidecar exists. See CONNECTORS.md.
+#
+# `mempool-space` is the first reserved watch-only explorer: a self-hosted
+# Mempool instance for looking up desk txids already in the evidence log.
+# Do not list it until a sidecar exists. Public mempool.space is not this
+# connector. Confirmed watchers still ignore mempool. See CONNECTORS.md.
 
 # Treasury moves name one of these. The mint config maps each name to an
 # address it controls; an intent can never carry a raw address or invoice.
