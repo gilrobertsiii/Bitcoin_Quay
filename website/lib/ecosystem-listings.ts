@@ -51,6 +51,22 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "A listing here does not authorize the connector. No sidecar ships in this tree. The Cashu API stays desk-only. Lab mint remains on regtest/signet.",
   },
   {
+    id: "mempool-space",
+    name: "Mempool (self-hosted explorer)",
+    tagline:
+      "Open-source Bitcoin explorer and mempool visualizer. First reserved watch-only explorer name (`mempool-space`) for a private instance that looks up desk txids already in the evidence log — not public mempool.space, not a wallet, not a broadcast path.",
+    status: "pre-alpha",
+    githubUrl: "https://github.com/mempool/mempool",
+    websiteUrl: "https://mempool.space",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
+    license: "AGPL-3.0-or-later",
+    quayFit:
+      "Future connector: first name in a watch-only explorer catalog. Examiners look up vault, till, and mining txids the evidence log already holds. The instance talks only to the credit union's own node on loopback or a private network. Confirmed ScriptWatcher and auditor balances ignore mempool. Shipped profiles do not list `mempool-space`. Mempool Wallet, if enrolled later, would be a BYO wallet name, not this explorer.",
+    note:
+      "A listing here does not authorize the connector. No sidecar ships in this tree. Do not query the public mempool.space API with till or vault scripts.",
+  },
+  {
     id: "anti-fraud-circle",
     name: "Anti-Fraud Circle",
     tagline:
