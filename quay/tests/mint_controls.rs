@@ -60,6 +60,9 @@ fn mint_profile_names_destinations_units_and_thresholds() {
     assert!(profile.alpha_features.is_empty());
     assert_eq!(profile.threshold_for("sat"), Some(5_000_000));
     assert!(!profile.alpha_enabled("stable-channels"));
+    assert!(!profile.alpha_enabled("pqsb"));
+    assert!(!profile.connectors.iter().any(|name| name == "pqsb-vault"));
+    assert!(!profile.destinations.iter().any(|name| name == "vault-pqsb"));
 }
 
 #[test]

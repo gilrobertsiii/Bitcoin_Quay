@@ -11,22 +11,27 @@ pub mod error;
 pub mod ledger_store;
 pub mod names;
 pub mod network;
+pub mod pqsb;
 pub mod tokens;
 
 pub use alpha::{AlphaError, AlphaLock, AlphaLocks, AlphaStatus};
 pub use chain::{
     ChainSource, MemoryChain, RpcAuth, RpcChain, ScriptWatcher, WatchedSpend, WatchedUtxo,
 };
-pub use config::{DestinationRole, MintdConfig};
+pub use config::{DestinationConfig, DestinationRole, MintdConfig, VaultKind};
 pub use controls::{Admission, MintControl};
 pub use descriptors::WatchedDescriptor;
 pub use door::{Amount, Cursor, Direction, Door, DoorError, DoorEvent, DoorRef};
 pub use error::{
-    ChainError, ConfigError, DescriptorError, LedgerStoreError, NameError, NetworkError,
+    ChainError, ConfigError, DescriptorError, LedgerStoreError, NameError, NetworkError, PqsbError,
 };
 pub use ledger_store::LedgerStore;
 pub use names::{DeskName, DestinationName, OperationId, Unit};
 pub use network::LabNetwork;
+pub use pqsb::{
+    DEFAULT_LEVEL, PqsbLayout, PqsbLock, PqsbLockIndex, PqsbSpendCheck, check_pqsb_spend,
+    lock_from_hash, pays_pqsb,
+};
 
 /// The connector names the mint's doors answer to in a Quay profile.
 pub mod connectors {
@@ -36,6 +41,7 @@ pub mod connectors {
     pub const BITVAULT: &str = "bitvault-vault";
     pub const DESCRIPTOR_VAULT: &str = "descriptor-vault";
     pub const STABLE_CHANNELS: &str = "stable-channels-lsp";
+    pub const PQSB: &str = quay::PQSB_VAULT;
 }
 
 /// Current UTC time as RFC 3339, for evidence timestamps.

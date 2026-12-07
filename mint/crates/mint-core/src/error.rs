@@ -35,8 +35,22 @@ pub enum ConfigError {
     Network(#[from] NetworkError),
     #[error(transparent)]
     Name(#[from] NameError),
+    #[error(transparent)]
+    Pqsb(#[from] PqsbError),
     #[error("{0}")]
     Invalid(String),
+}
+
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum PqsbError {
+    #[error("pqsb lock index could not be read: {0}")]
+    Io(String),
+    #[error("pqsb lock index could not be parsed: {0}")]
+    Parse(String),
+    #[error("{0}")]
+    Invalid(String),
+    #[error("alpha feature `pqsb` is armed but not active in this release")]
+    NotActive,
 }
 
 #[derive(Debug, Error)]

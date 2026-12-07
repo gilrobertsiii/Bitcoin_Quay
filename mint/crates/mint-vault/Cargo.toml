@@ -12,6 +12,16 @@ repository.workspace = true
 name = "vault-gate"
 path = "src/bin/vault-gate.rs"
 
+[[bin]]
+name = "pqsb-gate"
+path = "src/bin/pqsb-gate.rs"
+required-features = ["alpha-pqsb"]
+
+[features]
+# Compiles the pqsb-gate binary. Spends stay refused even when the three
+# Quay alpha locks are set.
+alpha-pqsb = []
+
 [dependencies]
 quay.workspace = true
 mint-core.workspace = true

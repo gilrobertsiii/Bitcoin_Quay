@@ -67,3 +67,35 @@ What the build does as a result:
 - `vault-gate` plays the convenience service's policy role. It co-signs only a spend that matches an approved Quay intent and carries the configured delay.
 - If BitVault ships a self-hosted co-signer with a pre-sign hook, `vault-gate` can sit in front of it as a proxy. The `CoSigner` trait already separates the policy check from the key that signs.
 - The `descriptor` adapter takes any public miniscript descriptor, such as Liana's. So vault support does not depend on BitVault.
+
+## PQSB (Espresso Practical Quantum Safe Bitcoin)
+
+Recorded 2026-12-07. Control design; not a product and not a quantum attestation.
+
+- PQSB-SegWit is a standard P2WSH lock (~1,060 vB, ~201 opcodes, lab default 80 bits with pins). Mainnet dust spends relay through the public mempool. PQSB-legacy is a bare nonstandard script that needs a miner side-channel; Quay will not use it.
+- The locks are one-time. Spending reveals secrets. Address reuse is catastrophic. That does not match BitVault's ranged miniscript descriptor, change-back-to-vault, or `vault-gate`'s rust-miniscript finalize.
+- There is no B-SSL-style recovery path (A+B, B+C). Examiner export must say one-time, unaudited, not a quantum attestation.
+- The implementation is MIT; the explorer is separately unlicensed. This tree does not vendor the Python/C/CUDA solver or plaintext `lock.json`. A lab sidecar may invoke a separately cloned PQSB tree after activation. Secrets stay in `mint/` on regtest, mode 600.
+- Mainnet demos do not lift the mint's mainnet guard. `LabNetwork` has no mainnet variant.
+
+### BLVM relay of PQSB-SegWit
+
+**Not yet tested on this lab's BLVM node.** BitVault script-path spends already mine here, so a standard P2WSH of about 1,060 vB may relay, but BLVM has also dropped Core-shaped RPC and low-fee LN funding. Do not assume it mines PQSB.
+
+The manual spike is [`lab/pqsb-spike.sh`](../lab/pqsb-spike.sh):
+
+1. Clone [EspressoSystems/pqsb](https://github.com/EspressoSystems/pqsb) outside this repository.
+2. Build a level-64 SegWit lock, then level 80, with that tree. Keep secrets out of git.
+3. Consensus-check the spend with Bitcoin Core's library, as Espresso's verifier does.
+4. `sendrawtransaction` + generate on the lab BLVM node from [`lab/blvm-regtest.toml`](../lab/blvm-regtest.toml).
+5. Record vbytes, fee rate, and whether the template included the spend.
+
+If BLVM refuses (standardness, script limits, or template min fee on full size rather than vsize), write the refusal here and **do not** activate `pqsb-gate` spends. Do not point mintd at Bitcoin Core as a second chain. Do not add CUDA or Python to default mint CI.
+
+What the build does as a result, until that spike passes:
+
+- `pqsb-vault` / `vault-pqsb` / `alpha_features = ["pqsb"]` are reserved names. Shipped profiles do not list them.
+- mint-core watches a public lock index (scriptPubKeys only) through `ScriptWatcher`.
+- `till_sweep` to `vault-pqsb` must pay the next unused lock. A second payment to the same lock is refused.
+- `pqsb-gate` compiles with `alpha-pqsb` and refuses every spend (`SPEND_ACTIVE = false`). The sidecar does not start a solver process.
+- Hold for an independent **script** audit (not only Lean math), encrypted lock files, a recovery story, or Espresso's Bunker Mode before listing the connector on shipped profiles.

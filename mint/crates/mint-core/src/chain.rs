@@ -275,6 +275,49 @@ impl ScriptWatcher {
             .sum()
     }
 
+    /// Scripts that currently have a confirmed unspent output.
+    pub fn live_scripts(&self) -> HashSet<ScriptBuf> {
+        self.utxos
+            .values()
+            .map(|utxo| utxo.txout.script_pubkey.clone())
+            .collect()
+    }
+
+    /// Scripts that have been funded at least once (live or already spent).
+    /// PQSB treats these as used: a one-time lock must not be paid again.
+    pub fn seen_scripts(&self) -> HashSet<ScriptBuf> {
+        let mut scripts = self.live_scripts();
+        let spent_labels: HashSet<&str> = self
+            .spends
+            .iter()
+            .map(|spend| spend.label.as_str())
+            .collect();
+        for (script, label) in &self.tracked {
+            if spent_labels.contains(label.as_str()) {
+                scripts.insert(script.clone());
+            }
+        }
+        scripts
+    }
+
+    /// Labels that have both a spend and a live UTXO: a one-time script was reused.
+    pub fn reused_labels(&self) -> Vec<String> {
+        let spent_labels: HashSet<&str> = self
+            .spends
+            .iter()
+            .map(|spend| spend.label.as_str())
+            .collect();
+        let mut labels: Vec<String> = self
+            .utxos
+            .values()
+            .filter(|utxo| spent_labels.contains(utxo.label.as_str()))
+            .map(|utxo| utxo.label.clone())
+            .collect();
+        labels.sort();
+        labels.dedup();
+        labels
+    }
+
     /// Transactions that spent a watched output, each listed once.
     pub fn spending_txids(&self) -> Vec<Txid> {
         let mut seen = HashSet::new();
@@ -559,5 +602,28 @@ mod tests {
         assert_eq!(watcher.balance_for("till"), 90_000);
         assert_eq!(watcher.spending_txids(), vec![txid]);
         assert!(!chain.is_unspent(&funded));
+        assert!(watcher.seen_scripts().contains(&vault));
+        assert!(watcher.reused_labels().is_empty());
+    }
+
+    #[tokio::test]
+    async fn watcher_names_a_one_time_script_that_was_funded_again() {
+        let chain = MemoryChain::new();
+        let lock = ScriptBuf::from_bytes(vec![0x51]);
+        let change = ScriptBuf::from_bytes(vec![0x53]);
+        let mut watcher = ScriptWatcher::new(0);
+        watcher.track(lock.clone(), "vault-pqsb:0");
+
+        let funded = chain.fund(&lock, 50_000);
+        watcher.sync(&chain).await.expect("sync");
+        let tx = spend(funded, &change, 40_000, 0);
+        chain.broadcast(&tx).await.expect("spend");
+        chain.mine(1);
+        watcher.sync(&chain).await.expect("spent");
+        chain.fund(&lock, 10_000);
+        watcher.sync(&chain).await.expect("reuse");
+        assert_eq!(watcher.reused_labels(), vec!["vault-pqsb:0".to_string()]);
+        assert!(watcher.seen_scripts().contains(&lock));
+        assert!(watcher.live_scripts().contains(&lock));
     }
 }

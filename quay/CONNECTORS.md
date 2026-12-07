@@ -68,3 +68,40 @@ The attachment point is the mint Lightning door (`ldk-lightning`), over BOLT11:
 4. Let the core / digital-banking vendor show the rail balance in the existing member app. Do not embed the wallet.
 
 Until then, shipped profiles refuse `zeus-ln` as an unknown connector. The ecosystem directory may list ZEUS; a listing is not an allowlist entry.
+
+## Future vaults
+
+Reserve can sit in a one-time hash-based lock as well as in BitVault B-SSL or a miniscript descriptor. That lane is a **catalog**. Espresso PQSB is the first reserved vault name. It is not a member wallet, not a Lightning door, and not a mining-harbor submission path.
+
+### Attachment
+
+The attachment point is the mint on-chain vault lane, under the same treasury intents as BitVault:
+
+1. Maker and Checker approve a `till_sweep` to `vault-pqsb` or a `vault_rebalance` from `pqsb-vault`.
+2. The mint maps that named destination to the next unused public lock (a P2WSH scriptPubKey), never a raw address on the intent.
+3. A spend, when activated, is found by a search sidecar in `mint/` and checked by `pqsb-gate`. Dual control stays on the Quay ledger. The sidecar is a Service actor.
+
+| Connector | Product | Attach at |
+|-----------|---------|-----------|
+| `pqsb-vault` | [Espresso PQSB](https://github.com/EspressoSystems/pqsb) (MIT; unaudited research) | Named destination `vault-pqsb`, SegWit P2WSH pins only |
+
+`pqsb-vault` is **not** a replacement for `bitvault-vault`. BitVault keeps `vault-reserve`. PQSB is a second vault with its own connector, because vault-gate allows one vault per connector. One-time locks are not a ranged descriptor: change must go to a fresh unused lock.
+
+### Out of scope
+
+- PQSB-legacy (bare script, miner side-channel, nonstandard relay)
+- Member surface, `zeus-ln`, Cashu API, LDK channels
+- Mining harbor as a submission path
+- Mainnet mint, key custody in `quay/` or `website/`
+- Vendoring Espresso's solver, plaintext `lock.json`, or the unlicensed explorer
+- Claiming the locks are quantum-safe, or any SOC / PCI / NACHA attestation
+- A B-SSL-style recovery path (PQSB has none)
+
+### Activation
+
+1. Add `pqsb-vault` to a profile `connectors` list, `vault-pqsb` to `destinations`, and `pqsb` to `alpha_features`.
+2. Turn on the three mint locks in [`mint/README.md`](../mint/README.md): Cargo feature `alpha-pqsb`, `[alpha] pqsb = true`, and the profile feature.
+3. Point the mint at a **public** lock index (scriptPubKeys only). Secrets stay in `mint/` on regtest.
+4. Keep spends refused until a later activation. Do not list this name on shipped profiles until an independent script audit, encrypted lock files, and a recovery story an examiner can test — or until Espresso's Bunker Mode can sit in front of vault-gate.
+
+Until then, shipped profiles refuse `pqsb-vault` as an unknown connector. A lab profile that lists it without `alpha_features = ["pqsb"]` is refused at intent create. A listing is not an allowlist entry.

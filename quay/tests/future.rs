@@ -1,6 +1,7 @@
 use quay::{
-    ActionKind, BYO_WALLETS, Decision, FUTURE_CONNECTORS, IntentRequest, Ledger, Profile,
-    QuayError, Role, ZEUS_LN, actor, is_byo_wallet_connector, is_future_connector,
+    ActionKind, BYO_WALLETS, Decision, FUTURE_CONNECTORS, FUTURE_VAULTS, IntentRequest, Ledger,
+    PQSB_VAULT, Profile, QuayError, Role, VAULT_PQSB, ZEUS_LN, actor, is_byo_wallet_connector,
+    is_future_connector, is_future_vault_connector,
 };
 
 fn profile_path(name: &str) -> String {
@@ -17,9 +18,14 @@ fn shipped_profiles_do_not_list_future_connectors() {
     // Altcoin wallets are a later lane and are not on this list.
     assert_eq!(BYO_WALLETS[0], ZEUS_LN);
     assert_eq!(BYO_WALLETS, &[ZEUS_LN]);
-    assert_eq!(FUTURE_CONNECTORS, BYO_WALLETS);
+    assert_eq!(FUTURE_VAULTS, &[PQSB_VAULT]);
+    assert_eq!(FUTURE_CONNECTORS, &[ZEUS_LN, PQSB_VAULT]);
     assert!(is_byo_wallet_connector(ZEUS_LN));
     assert!(is_future_connector(ZEUS_LN));
+    assert!(is_future_vault_connector(PQSB_VAULT));
+    assert!(is_future_connector(PQSB_VAULT));
+    assert!(!is_byo_wallet_connector(PQSB_VAULT));
+    assert!(!is_future_vault_connector(ZEUS_LN));
     assert!(!is_byo_wallet_connector("ldk-lightning"));
     assert!(!is_byo_wallet_connector("cdk-mint"));
 
@@ -80,4 +86,147 @@ connectors = ["zeus-ln"]
         .expect("approve");
     assert_eq!(ledger.intents()[0].kind, ActionKind::Integration);
     assert_eq!(ledger.intents()[0].connector.as_deref(), Some(ZEUS_LN));
+}
+
+#[test]
+fn mint_profile_refuses_pqsb_vault_until_allowlisted() {
+    let mut ledger = Ledger::from_profile(load("credit-union-mint"));
+    let err = ledger
+        .create_intent(
+            &actor("maker-1", Role::Maker),
+            IntentRequest::integration(PQSB_VAULT, "vd-pqsb-1"),
+            "2026-12-07T12:00:00Z",
+        )
+        .expect_err("future connector");
+    assert!(matches!(err, QuayError::UnknownConnector(name) if name == PQSB_VAULT));
+    assert!(ledger.intents().is_empty());
+}
+
+#[test]
+fn pqsb_legacy_is_an_unknown_connector() {
+    let mut ledger = Ledger::from_profile(load("credit-union-mint"));
+    let err = ledger
+        .create_intent(
+            &actor("maker-1", Role::Maker),
+            IntentRequest::integration("pqsb-legacy", "vd-legacy-1"),
+            "2026-12-07T12:00:00Z",
+        )
+        .expect_err("legacy");
+    assert!(matches!(err, QuayError::UnknownConnector(name) if name == "pqsb-legacy"));
+}
+
+#[test]
+fn a_profile_that_lists_pqsb_vault_without_alpha_is_refused() {
+    let profile = Profile::from_toml_str(
+        r#"
+name = "lab-pqsb-off"
+mask_member_data = true
+require_vendor_decision_id = false
+allowed_kinds = ["integration", "vault_rebalance", "till_sweep"]
+connectors = ["pqsb-vault", "bdk-onchain"]
+destinations = ["till-onchain", "vault-pqsb"]
+units = ["sat"]
+"#,
+    )
+    .expect("profile");
+    let mut ledger = Ledger::from_profile(profile);
+    let maker = actor("maker-1", Role::Maker);
+    let err = ledger
+        .create_intent(
+            &maker,
+            IntentRequest::integration(PQSB_VAULT, "vd-pqsb-off"),
+            "2026-12-07T12:00:00Z",
+        )
+        .expect_err("alpha");
+    assert!(matches!(err, QuayError::AlphaFeatureDisabled("pqsb")));
+
+    let err = ledger
+        .create_governed_intent(
+            &maker,
+            quay::GovernedRequest::movement(
+                ActionKind::VaultRebalance,
+                PQSB_VAULT,
+                "till-onchain",
+                "sat",
+                1_000,
+                "t-pqsb-1",
+            ),
+            "2026-12-07T12:00:00Z",
+        )
+        .expect_err("alpha rebalance");
+    assert!(matches!(err, QuayError::AlphaFeatureDisabled("pqsb")));
+
+    let err = ledger
+        .create_governed_intent(
+            &maker,
+            quay::GovernedRequest::movement(
+                ActionKind::TillSweep,
+                "bdk-onchain",
+                VAULT_PQSB,
+                "sat",
+                500,
+                "t-sweep-off",
+            ),
+            "2026-12-07T12:00:00Z",
+        )
+        .expect_err("alpha sweep");
+    assert!(matches!(err, QuayError::AlphaFeatureDisabled("pqsb")));
+    assert!(ledger.intents().is_empty());
+}
+
+#[test]
+fn a_profile_with_pqsb_alpha_can_create_intents_against_the_lane() {
+    let profile = Profile::from_toml_str(
+        r#"
+name = "lab-pqsb-on"
+mask_member_data = true
+require_vendor_decision_id = false
+allowed_kinds = ["integration", "vault_rebalance", "till_sweep"]
+connectors = ["pqsb-vault", "bdk-onchain"]
+destinations = ["till-onchain", "vault-pqsb"]
+units = ["sat"]
+alpha_features = ["pqsb"]
+"#,
+    )
+    .expect("profile");
+    let mut ledger = Ledger::from_profile(profile);
+    let maker = actor("maker-1", Role::Maker);
+    let at = "2026-12-07T12:00:00Z";
+
+    ledger
+        .create_intent(
+            &maker,
+            IntentRequest::integration(PQSB_VAULT, "vd-pqsb-on"),
+            at,
+        )
+        .expect("integration");
+    ledger
+        .create_governed_intent(
+            &maker,
+            quay::GovernedRequest::movement(
+                ActionKind::VaultRebalance,
+                PQSB_VAULT,
+                "till-onchain",
+                "sat",
+                1_000,
+                "t-rebalance",
+            ),
+            at,
+        )
+        .expect("rebalance");
+    ledger
+        .create_governed_intent(
+            &maker,
+            quay::GovernedRequest::movement(
+                ActionKind::TillSweep,
+                "bdk-onchain",
+                VAULT_PQSB,
+                "sat",
+                500,
+                "t-sweep",
+            ),
+            at,
+        )
+        .expect("sweep");
+    assert_eq!(ledger.intents().len(), 3);
 }

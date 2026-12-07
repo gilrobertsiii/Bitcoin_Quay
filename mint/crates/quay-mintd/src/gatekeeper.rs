@@ -1,9 +1,12 @@
 use std::sync::Arc;
 
 use axum::http::StatusCode;
-use mint_core::config::DeskConfig;
+use mint_core::config::{DeskConfig, VaultKind};
 use mint_core::controls::{Admission, admit};
-use mint_core::{LedgerStore, MintdConfig, OperationId, WatchedDescriptor, now_rfc3339, unix_now};
+use mint_core::{
+    LabNetwork, LedgerStore, MintdConfig, OperationId, PqsbLockIndex, WatchedDescriptor,
+    now_rfc3339, pays_pqsb, unix_now,
+};
 use quay::{ActionKind, Intent, Ledger, Status};
 use serde::Serialize;
 
@@ -486,15 +489,7 @@ impl Gatekeeper {
                         intent_id: intent.id,
                     });
                 }
-                let vault = self
-                    .config
-                    .vault_destinations()
-                    .into_iter()
-                    .find(|(name, _, _)| name.as_str() == destination)
-                    .ok_or_else(|| Refusal::WrongDestination {
-                        detail: format!("`{destination}` is not a vault destination"),
-                    })?;
-                if !pays_vault(&vault.1, vault.2, request) {
+                if !self.pays_named_vault(&destination, request)? {
                     return Err(Refusal::WrongDestination {
                         detail: format!(
                             "the request does not pay an address of vault `{destination}`"
@@ -544,6 +539,66 @@ impl Gatekeeper {
             }
         }
         Ok(binding)
+    }
+}
+
+impl Gatekeeper {
+    fn pays_named_vault(&self, destination: &str, request: &str) -> Result<bool, Refusal> {
+        if let Some(kind) = self.config.destinations.get(destination).map(|d| d.kind) {
+            match kind {
+                VaultKind::Pqsb => {
+                    let inventories =
+                        self.config
+                            .pqsb_vault_destinations()
+                            .map_err(|err| Refusal::Internal {
+                                detail: err.to_string(),
+                            })?;
+                    let Some((_, index)) = inventories
+                        .into_iter()
+                        .find(|(name, _)| name.as_str() == destination)
+                    else {
+                        return Err(Refusal::WrongDestination {
+                            detail: format!("`{destination}` is not a vault destination"),
+                        });
+                    };
+                    let spent = self.pqsb_used_scripts(&index, self.config.network);
+                    Ok(pays_pqsb(&index, &spent, request, self.config.network))
+                }
+                VaultKind::Descriptor => {
+                    let vault = self
+                        .config
+                        .vault_destinations()
+                        .into_iter()
+                        .find(|(name, _, _)| name.as_str() == destination)
+                        .ok_or_else(|| Refusal::WrongDestination {
+                            detail: format!("`{destination}` is not a vault destination"),
+                        })?;
+                    Ok(pays_vault(&vault.1, vault.2, request))
+                }
+            }
+        } else {
+            Err(Refusal::WrongDestination {
+                detail: format!("`{destination}` is not a vault destination"),
+            })
+        }
+    }
+
+    fn pqsb_used_scripts(
+        &self,
+        index: &PqsbLockIndex,
+        network: LabNetwork,
+    ) -> std::collections::HashSet<bitcoin::ScriptBuf> {
+        let mut spent = index.funded_scripts();
+        if let Ok(bindings) = self.store.bindings(None) {
+            for binding in bindings {
+                if let Some(address) = mint_core::pqsb::parse_address(&binding.request, network)
+                    && index.is_lock_script(&address.script_pubkey())
+                {
+                    spent.insert(address.script_pubkey());
+                }
+            }
+        }
+        spent
     }
 }
 

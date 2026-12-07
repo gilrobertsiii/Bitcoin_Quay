@@ -141,6 +141,9 @@ pub enum Finding {
     VaultMovementWithoutIntent {
         txid: String,
     },
+    PqsbAddressReuse {
+        label: String,
+    },
     DoorBalanceMismatch {
         connector: String,
         balance: u64,
@@ -164,6 +167,7 @@ impl Finding {
             Finding::NotesExceedBacking { .. } => "notes_exceed_backing",
             Finding::QuotePaidNotIssued { .. } => "quote_paid_not_issued",
             Finding::VaultMovementWithoutIntent { .. } => "vault_movement_without_intent",
+            Finding::PqsbAddressReuse { .. } => "pqsb_address_reuse",
             Finding::DoorBalanceMismatch { .. } => "door_balance_mismatch",
             Finding::CoreTotalMismatch { .. } => "core_total_mismatch",
             Finding::KeysetNotesUnreturned { .. } => "keyset_notes_unreturned",
@@ -185,6 +189,9 @@ impl Finding {
             } => format!("quote {quote_id} paid {paid}, issued {issued}, open {age_secs}s"),
             Finding::VaultMovementWithoutIntent { txid } => {
                 format!("vault spend {txid} has no executed rebalance intent")
+            }
+            Finding::PqsbAddressReuse { label } => {
+                format!("pqsb lock {label} was funded again after a spend; locks are one-time")
             }
             Finding::DoorBalanceMismatch {
                 connector,
@@ -208,6 +215,7 @@ impl Finding {
         match self {
             Finding::QuotePaidNotIssued { quote_id, .. } => Some(quote_id),
             Finding::VaultMovementWithoutIntent { txid } => Some(txid),
+            Finding::PqsbAddressReuse { label } => Some(label),
             Finding::KeysetNotesUnreturned { keyset, .. } => Some(keyset),
             _ => None,
         }
@@ -226,6 +234,21 @@ pub struct AuditReport {
     pub findings: Vec<Finding>,
     pub halted: bool,
     pub notice: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pqsb: Option<PqsbLocksExport>,
+}
+
+/// Examiner fields for a PQSB vault. One-time locks; not a quantum attestation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PqsbLocksExport {
+    pub destination: String,
+    pub lock_count: usize,
+    pub unspent: usize,
+    pub level: u8,
+    pub layout: String,
+    pub one_time: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub migration_intent_id: Option<String>,
 }
 
 impl AuditReport {
@@ -479,6 +502,7 @@ pub fn reconcile(
         findings,
         halted: false,
         notice: NOTICE,
+        pqsb: None,
     }
 }
 
@@ -563,6 +587,7 @@ pub struct Auditor {
     admin: MintAdmin,
     chain: Arc<dyn ChainSource>,
     vaults: Mutex<Vec<ScriptWatcher>>,
+    pqsb: Vec<(mint_core::DestinationName, mint_core::PqsbLockIndex)>,
     grace_secs: u64,
 }
 
@@ -582,12 +607,26 @@ impl Auditor {
             }
             vaults.push(watcher);
         }
+        let pqsb = config
+            .pqsb_vault_destinations()
+            .map_err(|err| AuditError::Admin(err.to_string()))?;
+        for (name, index) in &pqsb {
+            let mut watcher = ScriptWatcher::new(0);
+            for (lock_index, script) in index
+                .scripts()
+                .map_err(|err| AuditError::Admin(err.to_string()))?
+            {
+                watcher.track(script, format!("{name}:{lock_index}"));
+            }
+            vaults.push(watcher);
+        }
         Ok(Self {
             ledger: LedgerStore::open(&config.quay.ledger, service_id),
             config,
             admin,
             chain,
             vaults: Mutex::new(vaults),
+            pqsb,
             grace_secs,
         })
     }
@@ -638,6 +677,22 @@ impl Auditor {
                 unix_now(),
                 self.grace_secs,
             );
+            {
+                let watchers = self.vaults.lock().await;
+                let pqsb_names: HashSet<&str> =
+                    self.pqsb.iter().map(|(name, _)| name.as_str()).collect();
+                for watcher in watchers.iter() {
+                    for label in watcher.reused_labels() {
+                        let dest = label.split(':').next().unwrap_or("");
+                        if pqsb_names.contains(dest) {
+                            report.findings.push(Finding::PqsbAddressReuse { label });
+                        }
+                    }
+                }
+                if unit.as_str() == "sat" {
+                    report.pqsb = self.pqsb_export(watchers.as_slice(), &ledger);
+                }
+            }
             let at = now_rfc3339();
             for finding in &report.findings {
                 self.ledger.record_observation(
@@ -678,6 +733,37 @@ impl Auditor {
             reports.push(report);
         }
         Ok(reports)
+    }
+
+    fn pqsb_export(&self, watchers: &[ScriptWatcher], ledger: &Ledger) -> Option<PqsbLocksExport> {
+        let (name, index) = self.pqsb.first()?;
+        let spent_labels: HashSet<String> = watchers
+            .iter()
+            .flat_map(|watcher| watcher.spends().iter().map(|spend| spend.label.clone()))
+            .collect();
+        let spent = (0..index.locks.len())
+            .filter(|lock_index| spent_labels.contains(&format!("{name}:{lock_index}")))
+            .count();
+        let unspent = index.locks.len().saturating_sub(spent);
+        let migration = ledger.intents().iter().find_map(|intent| {
+            if matches!(intent.status, Status::Approved | Status::Executed)
+                && (intent.connector.as_deref() == Some(mint_core::connectors::PQSB)
+                    || intent.destination.as_deref() == Some(name.as_str()))
+            {
+                Some(intent.id.clone())
+            } else {
+                None
+            }
+        });
+        Some(PqsbLocksExport {
+            destination: name.to_string(),
+            lock_count: index.locks.len(),
+            unspent,
+            level: index.level,
+            layout: index.layout.as_str().to_string(),
+            one_time: true,
+            migration_intent_id: migration,
+        })
     }
 }
 
@@ -862,5 +948,40 @@ units = ["sat"]
                 .iter()
                 .any(|finding| finding.category() == "vault_movement_without_intent")
         );
+    }
+
+    #[test]
+    fn pqsb_examiner_fields_are_one_time_and_not_an_attestation() {
+        let export = PqsbLocksExport {
+            destination: "vault-pqsb".into(),
+            lock_count: 4,
+            unspent: 3,
+            level: 80,
+            layout: "segwit-p2wsh-pins".into(),
+            one_time: true,
+            migration_intent_id: None,
+        };
+        assert!(export.one_time);
+        let report = AuditReport {
+            at: "2026-12-07T00:00:00Z".into(),
+            unit: "sat".into(),
+            notes_outstanding: 0,
+            till_backing: 0,
+            vault_backing: 0,
+            keysets: vec![],
+            doors: vec![],
+            findings: vec![Finding::PqsbAddressReuse {
+                label: "vault-pqsb:0".into(),
+            }],
+            halted: false,
+            notice: NOTICE,
+            pqsb: Some(export),
+        };
+        assert_eq!(report.findings[0].category(), "pqsb_address_reuse");
+        assert!(report.notice.contains("Control design only"));
+        let json = serde_json::to_string(&report).expect("json");
+        assert!(json.contains("one_time"));
+        assert!(json.contains("vault-pqsb"));
+        assert!(!json.contains("quantum-safe"));
     }
 }
