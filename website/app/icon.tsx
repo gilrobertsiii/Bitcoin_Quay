@@ -1,29 +1,12 @@
 import { ImageResponse } from "next/og";
+import { svgImage } from "@/lib/share-art";
 
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
 export default function Icon() {
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#0d1b2a",
-          border: "2px solid #ffa500",
-          color: "#f4f1ea",
-          fontSize: 18,
-          fontWeight: 700,
-          fontFamily: "ui-monospace, monospace",
-        }}
-      >
-        <span style={{ color: "#ffa500" }}>Q</span>
-      </div>
-    ),
+    <img alt="" src={svgImage("BQ-Favicon.svg")} width={size.width} height={size.height} />,
     { ...size },
   );
 }
