@@ -95,6 +95,7 @@ impl Profile {
         if lists_mining && file.mining.is_none() {
             return Err(QuayError::MiningProfileMissing);
         }
+        crate::mempool::validate_mint_explorer_profile(&file.connectors)?;
 
         unique("destinations", &file.destinations)?;
         for name in &file.destinations {

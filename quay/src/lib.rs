@@ -1,16 +1,21 @@
 mod error;
 mod future;
 mod ledger;
+mod mempool;
 mod mining;
 mod profile;
 mod types;
 
 pub use error::QuayError;
 pub use future::{
-    BYO_WALLETS, EXPLORERS, FUTURE_CONNECTORS, MEMPOOL_SPACE, ZEUS_LN, is_byo_wallet_connector,
-    is_explorer_connector, is_future_connector,
+    BYO_WALLETS, FUTURE_CONNECTORS, ZEUS_LN, is_byo_wallet_connector, is_future_connector,
 };
 pub use ledger::{Ledger, actor, approvals_command, export_command, run_command, verify_command};
+pub use mempool::{
+    ANTI_FRAUD_CIRCLE, EXPLORERS, INTELLIGENCE_CONNECTORS, INTELLIGENCE_TASKS, MEMPOOL_SPACE,
+    MINT_DESK_EXPLORERS, MINT_EXPLORER, is_explorer_connector, is_intelligence_connector,
+    is_intelligence_task, is_mempool_overlay_connector, is_mint_explorer_connector,
+};
 pub use profile::{
     ALPHA_STABLE_CHANNELS, CrosswalkEntry, KNOWN_ALPHA_FEATURES, MiningLimits, Profile, UNIT_USD,
     is_destination_name, is_unit_name,

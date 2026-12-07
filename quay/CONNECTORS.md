@@ -69,55 +69,52 @@ The attachment point is the mint Lightning door (`ldk-lightning`), over BOLT11:
 
 Until then, shipped profiles refuse `zeus-ln` as an unknown connector. The ecosystem directory may list ZEUS; a listing is not an allowlist entry.
 
-## Chain explorers (future)
+## Mempool overlay (future)
 
-Desk treasury moves already land in the **node mempool**. That is all Quay has today:
+Desk treasury moves already land in the **node mempool**. Confirmed watchers still ignore that. The overlay in [`MEMPOOL.md`](MEMPOOL.md) is a **separate addition** from the enclosed mint: an enhanced mempool other intelligence tasks can attach to, plus a mint-desk explorer that is not general employee access.
 
 | Surface | What it does with unconfirmed transactions |
 |---------|--------------------------------------------|
-| Upstream BLVM / Core-compatible RPC | `sendrawtransaction`, `testmempoolaccept`, `estimatesmartfee`, `getrawtransaction` |
+| Upstream BLVM / Core-compatible RPC | `sendrawtransaction`, `testmempoolaccept`, `estimatesmartfee`, `getrawtransaction`, `getrawmempool` |
 | `mint` `RpcChain` | Broadcasts a vault-gate or till spend into that mempool |
-| `mint` `MemoryChain` | Lab stand-in: a queue with lock-time and double-spend checks |
+| `mint` `ChainSource::tx_presence` | Mint-internal node lookup for lab and gate code. Not the intelligence instance. |
 | `ScriptWatcher`, auditor, vault balances | **Confirmed blocks only.** Mempool is never backing. |
-| `quay/` | No explorer connector on shipped profiles |
+| Anti-Fraud Circle `afc-node` | Polls `getrawmempool` / `getmempoolentry` when registered coins move |
+| `quay/` | No mempool overlay connector on shipped profiles |
 
-An examiner still needs a place to look up the txid the gate wrote into the evidence log **before** the next block. That place is a **self-hosted explorer**, not a wallet and not a second broadcast path.
+### Intelligence lane
 
-### Attachment
-
-`mempool-space` is the first reserved explorer name. It means a private instance of [The Mempool Open Source Project](https://github.com/mempool/mempool) (AGPL-3.0-or-later), the software that also runs [mempool.space](https://mempool.space). Further explorers append to `EXPLORERS` the same way.
+`mempool-space` is the enhanced mempool: a private instance of [The Mempool Open Source Project](https://github.com/mempool/mempool) (AGPL-3.0-or-later). Intelligence tasks attach here. It is not a wallet, not a broadcast path, and not the mint desk explorer.
 
 | Connector | Product | Attach at |
 |-----------|---------|-----------|
-| `mempool-space` | Self-hosted Mempool explorer | Watch-only REST on loopback or a private network, looking up txids already in the evidence log |
+| `mempool-space` | Self-hosted Mempool (intelligence) | Watch-only REST on loopback or a private network. No till, vault, or mining scripts. |
+| `anti-fraud-circle` | [Anti-Fraud Circle](https://github.com/gilrobertsiii/anti-fraud-circle) | Consumes the intelligence mempool. Further tasks append to `INTELLIGENCE_TASKS`. |
 
-`mempool-space` is **not** a replacement for `bdk-onchain` or node RPC. Broadcast, fee policy, and confirmed UTXO watching stay on the node. The explorer is a view of what the node already accepted.
+Public `https://mempool.space` is **not** this connector. Querying it with watch-only addresses would send them off-premises.
 
-Public `https://mempool.space` is **not** this connector. Querying it with till, vault, or mining-sink scripts would send watch-only addresses off-premises. A credit union runs its own instance (or an equivalent private Esplora) and points the sidecar only at that URL.
+A Maker/Checker pair can enroll intelligence connectors. Those intents cannot carry `sink_class` or `script_pointer`. Mint UTXO lookup stays on the mint-desk explorer.
 
-### What the sidecar may do
+### Mint desk explorer
 
-1. Take a txid the evidence log already holds (vault rebalance, till sweep, mining coinbase pointer).
-2. Ask the self-hosted instance whether that tx is in the mempool, confirmed, or unknown.
-3. Show fee and confirmation status to Viewer / Examiner. No send UI.
+`mint-explorer` is a **different** watch-only name for looking up evidence-log till, vault, and mining txids. It may only be listed on a profile that already has mint doors. Credit-union and SOC-crosswalk profiles refuse it at load. Only Compliance can decide the enrollment. Other employees do not share that access.
 
-`mint` `ChainSource::tx_presence` is the same question asked of the node, for lab and gate code that should not take an HTTP dependency on Mempool. Backing, auditor halt, and `ScriptWatcher` still ignore mempool.
+`mint` `ChainSource::tx_presence` stays inside `mint/`. It does not authorize the explorer sidecar.
 
 ### Out of scope
 
 - Pointing till or vault scripts at the public mempool.space API
+- Sharing mint-desk scripts through the intelligence mempool or Anti-Fraud Circle
 - Counting unconfirmed value as mint backing or vault balance
-- Broadcast, RBF, or freeform send through the explorer
+- Broadcast, RBF, or freeform send through either explorer
 - Replacing `RpcChain` / `ScriptWatcher` with Esplora
+- Running Mempool or Anti-Fraud Circle inside `quay/`
 - Key custody in `quay/` or `website/`
 - PAN storage or ACH file generation
-- [Mempool Wallet](https://mempool.space) as a member wallet (that would be a later `BYO_WALLETS` name, not this explorer)
+- [Mempool Wallet](https://mempool.space) as a member wallet (that would be a later `BYO_WALLETS` name)
 
 ### Activation
 
-1. Add `mempool-space` to a profile `connectors` list.
-2. Run a Mempool (or Esplora-compatible) instance that talks only to the credit union's own node, on loopback or a private network.
-3. Ship a sidecar that looks up evidence-log txids through that instance and nowhere else.
-4. Keep confirmed watchers and the auditor on node RPC / block scan.
+None of these names are on shipped profiles. See [`MEMPOOL.md`](MEMPOOL.md).
 
-Until then, shipped profiles refuse `mempool-space` as an unknown connector. The ecosystem directory may list Mempool; a listing is not an allowlist entry.
+Until then, shipped profiles refuse them as unknown connectors. The ecosystem directory may list Mempool and Anti-Fraud Circle; a listing is not an allowlist entry.

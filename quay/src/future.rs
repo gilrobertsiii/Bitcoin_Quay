@@ -1,4 +1,4 @@
-//! Future connector names: bring-your-own wallets and watch-only explorers.
+//! Future connector names: bring-your-own wallets and the mempool overlay.
 //!
 //! Members keep the Lightning wallet they already have. The credit union's
 //! existing member app (the core-banking vendor app, not Bitcoin Quay) shows
@@ -7,9 +7,14 @@
 //! wallets append to [`BYO_WALLETS`] the same way. Altcoin wallets are a
 //! later lane and are not named here.
 //!
-//! Desk broadcasts already enter the node mempool. Confirmed watchers do
-//! not count that as backing. [`EXPLORERS`] names a self-hosted instance
-//! an examiner can use to look up those txids. It is not a wallet.
+//! The mempool overlay lives in [`crate::mempool`]: a shared intelligence
+//! instance (`mempool-space`) that tasks such as Anti-Fraud Circle can
+//! attach to, and a separate mint-desk explorer that is not general
+//! employee access.
+
+use crate::mempool::{
+    ANTI_FRAUD_CIRCLE, MEMPOOL_SPACE, MINT_EXPLORER, is_mempool_overlay_connector,
+};
 
 /// First reserved bring-your-own member wallet: [ZEUS Wallet](https://zeusln.com/).
 ///
@@ -26,35 +31,15 @@ pub const ZEUS_LN: &str = "zeus-ln";
 /// only; altcoin wallets wait for a later lane.
 pub const BYO_WALLETS: &[&str] = &[ZEUS_LN];
 
-/// First reserved watch-only explorer: a self-hosted
-/// [Mempool](https://github.com/mempool/mempool) instance (the software
-/// behind mempool.space).
-///
-/// Examiners look up txids already written to the evidence log after a desk
-/// broadcast. The instance stays on a private network. Public mempool.space
-/// is not this connector: querying it with till or vault scripts would leak
-/// watch-only addresses. Shipped profiles do not list this name.
-pub const MEMPOOL_SPACE: &str = "mempool-space";
-
-/// Named explorers a credit union may run beside the node. Each is
-/// watch-only. None of them broadcasts, holds keys, or counts unconfirmed
-/// value as backing. Outside builders add another kebab-case name the same
-/// way.
-pub const EXPLORERS: &[&str] = &[MEMPOOL_SPACE];
-
 /// Connector names reserved for a later sidecar. Not on shipped profiles.
-pub const FUTURE_CONNECTORS: &[&str] = &[ZEUS_LN, MEMPOOL_SPACE];
+pub const FUTURE_CONNECTORS: &[&str] = &[ZEUS_LN, MEMPOOL_SPACE, ANTI_FRAUD_CIRCLE, MINT_EXPLORER];
 
 pub fn is_byo_wallet_connector(connector: &str) -> bool {
     BYO_WALLETS.contains(&connector)
 }
 
-pub fn is_explorer_connector(connector: &str) -> bool {
-    EXPLORERS.contains(&connector)
-}
-
 pub fn is_future_connector(connector: &str) -> bool {
-    is_byo_wallet_connector(connector) || is_explorer_connector(connector)
+    is_byo_wallet_connector(connector) || is_mempool_overlay_connector(connector)
 }
 
 #[cfg(test)]
@@ -74,17 +59,20 @@ mod tests {
         // do not belong on this list.
         assert!(!is_byo_wallet_connector("core-query"));
         assert!(!is_byo_wallet_connector(MEMPOOL_SPACE));
+        assert!(!is_byo_wallet_connector(ANTI_FRAUD_CIRCLE));
+        assert!(!is_byo_wallet_connector(MINT_EXPLORER));
     }
 
     #[test]
-    fn mempool_space_is_the_first_explorer_not_a_wallet() {
-        assert_eq!(MEMPOOL_SPACE, "mempool-space");
-        assert_eq!(EXPLORERS, &[MEMPOOL_SPACE]);
-        assert_eq!(FUTURE_CONNECTORS, &[ZEUS_LN, MEMPOOL_SPACE]);
-        assert!(is_explorer_connector(MEMPOOL_SPACE));
+    fn future_connectors_keep_wallets_and_mempool_lanes_apart() {
+        assert_eq!(
+            FUTURE_CONNECTORS,
+            &[ZEUS_LN, MEMPOOL_SPACE, ANTI_FRAUD_CIRCLE, MINT_EXPLORER]
+        );
         assert!(is_future_connector(MEMPOOL_SPACE));
-        assert!(!is_explorer_connector(ZEUS_LN));
-        assert!(!is_explorer_connector("bdk-onchain"));
-        assert!(!is_explorer_connector("core-query"));
+        assert!(is_future_connector(ANTI_FRAUD_CIRCLE));
+        assert!(is_future_connector(MINT_EXPLORER));
+        assert!(!is_future_connector("cdk-mint"));
+        assert!(!is_future_connector("core-query"));
     }
 }

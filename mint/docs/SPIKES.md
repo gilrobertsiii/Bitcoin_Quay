@@ -24,7 +24,7 @@ Tested against this fork's `blvm` release build on regtest. The config is [`lab/
 What the build does as a result:
 
 - **Watch-only views.** The vault, the gate, and the auditor use `mint_core::chain::ScriptWatcher`. It follows scripts by scanning raw blocks over RPC, so no index module is needed. Unconfirmed transactions are visible only through `ChainSource::tx_presence` (node `getrawtransaction`, or the lab `MemoryChain` queue). They are never backing.
-- **Explorer.** There is no blvm-index Esplora listener in this lab, so there is no Mempool/Esplora sidecar yet. `mempool-space` is reserved as a future self-hosted explorer connector; see [`quay/CONNECTORS.md`](../../quay/CONNECTORS.md).
+- **Explorer.** There is no blvm-index Esplora listener in this lab, so there is no Mempool/Esplora sidecar yet. `mempool-space` is the reserved **intelligence** mempool (Anti-Fraud Circle and later tasks). `mint-explorer` is this mint's own explorer and is not general employee access. See [`quay/MEMPOOL.md`](../../quay/MEMPOOL.md).
 - **PSBT checks.** `vault-gate` analyzes PSBTs locally with rust-miniscript. The finalizer runs the miniscript interpreter before anything is broadcast.
 - **Live-node checks.** [`lab/regtest-e2e.sh`](../lab/regtest-e2e.sh) starts BLVM and runs `crates/mint-lab/tests/regtest.rs`. BLVM accepts and mines the gate's BitVault B-SSL script-path spend after the delay, and the user fallback spend (keys A and B, no co-signer) after its timelock.
 

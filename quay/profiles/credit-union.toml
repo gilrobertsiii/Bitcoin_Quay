@@ -11,6 +11,11 @@ connectors = [
     "datum",
     "mining-vendor",
 ]
+# Mempool overlay (see MEMPOOL.md). Do not list these until a sidecar exists.
+# `mempool-space` and `anti-fraud-circle` are the intelligence lane. They are
+# not this profile's mint explorer — credit-union has no mint doors, and
+# `mint-explorer` is refused at load. Public mempool.space is not these
+# connectors.
 
 [mining]
 device_class = "bitaxe"
