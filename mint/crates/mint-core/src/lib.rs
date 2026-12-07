@@ -16,7 +16,8 @@ pub mod tokens;
 
 pub use alpha::{AlphaError, AlphaLock, AlphaLocks, AlphaStatus};
 pub use chain::{
-    ChainSource, MemoryChain, RpcAuth, RpcChain, ScriptWatcher, WatchedSpend, WatchedUtxo,
+    ChainSource, MemoryChain, RpcAuth, RpcChain, ScriptWatcher, TxPresence, WatchedSpend,
+    WatchedUtxo,
 };
 pub use config::{DestinationConfig, DestinationRole, MintdConfig, VaultKind};
 pub use controls::{Admission, MintControl};

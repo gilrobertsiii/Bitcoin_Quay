@@ -51,6 +51,10 @@ pub enum QuayError {
     CommonsPoolNetworkRefused {
         network: String,
     },
+    IntelligenceMintBleed(String),
+    MintExplorerNoScripts,
+    MintExplorerWrongProfile,
+    MintExplorerRestricted,
     Profile(String),
     Ledger(String),
     Io(std::io::Error),
@@ -166,6 +170,22 @@ impl Display for QuayError {
             QuayError::CommonsPoolNetworkRefused { network } => write!(
                 f,
                 "Commons Pool membership is not allowed on network `{network}` for this profile."
+            ),
+            QuayError::IntelligenceMintBleed(name) => write!(
+                f,
+                "Intelligence connector `{name}` cannot carry till, vault, or mining scripts. The mint desk explorer is a separate connector."
+            ),
+            QuayError::MintExplorerNoScripts => write!(
+                f,
+                "The mint desk explorer is watch-only. It does not take sink or script pointers."
+            ),
+            QuayError::MintExplorerWrongProfile => write!(
+                f,
+                "The mint desk explorer may only be listed on a mint profile. It is not general employee access."
+            ),
+            QuayError::MintExplorerRestricted => write!(
+                f,
+                "Only the Compliance role can decide mint-desk explorer intents. Other employees do not share that access."
             ),
             QuayError::Profile(message) => write!(f, "Profile could not be loaded: {message}"),
             QuayError::Ledger(message) => write!(f, "Ledger could not be read: {message}"),

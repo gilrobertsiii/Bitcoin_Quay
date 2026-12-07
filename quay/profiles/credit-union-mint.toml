@@ -31,6 +31,15 @@ connectors = [
 # locks). It is not a member wallet. Do not list it, and do not add
 # `vault-pqsb`, until the BLVM spike, lock inventory, and spend sidecar
 # are activated. See CONNECTORS.md.
+#
+# Mempool overlay (see MEMPOOL.md / CONNECTORS.md). Do not list these until
+# a sidecar exists.
+# - `mempool-space` is the shared intelligence mempool. It is not this mint's
+#   explorer and must not see till or vault scripts.
+# - `anti-fraud-circle` consumes that intelligence mempool.
+# - `mint-explorer` is this mint's own explorer. It is not general employee
+#   access; only Compliance can decide it. Public mempool.space is none of
+#   these. Confirmed watchers still ignore mempool.
 
 # Treasury moves name one of these. The mint config maps each name to an
 # address it controls; an intent can never carry a raw address or invoice.

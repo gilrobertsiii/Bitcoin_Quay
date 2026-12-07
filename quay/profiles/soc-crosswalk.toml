@@ -11,6 +11,9 @@ connectors = [
     "datum",
     "mining-vendor",
 ]
+# Mempool overlay (see MEMPOOL.md). Do not list intelligence connectors until
+# a sidecar exists. `mint-explorer` is mint-desk only; this profile has no
+# mint doors and refuses it at load.
 attestation = false
 
 [mining]

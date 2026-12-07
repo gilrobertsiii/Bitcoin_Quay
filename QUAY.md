@@ -50,6 +50,7 @@ Profiles:
 - `quay/profiles/credit-union.toml` — exam evidence, masked member data, vendor decision ids, core connectors plus mining harbor connectors; credit-union `[mining]` sets mainnet device cap to 0 and one Bitaxe-class device per signet, testnet, and regtest.
 - `quay/MINING.md` — mining overlay lanes, caps, and coinbase sink pointers (control design, not a mining product).
 - `quay/CONNECTORS.md` — shipped connector names and reserved future lanes. Bring-your-own wallets are a catalog: the credit union's existing member app shows only the core rail balance; `zeus-ln` (ZEUS Wallet) is the first Lightning name and is not on shipped allowlists. More Lightning wallets append the same way. Altcoin wallets wait for a later lane. Future vaults are a separate catalog: `pqsb-vault` (Espresso PQSB, SegWit one-time locks) is the first reserved vault name, is not on shipped allowlists, and needs the `pqsb` alpha feature.
+- `quay/MEMPOOL.md` — mempool overlay, separate from the enclosed mint. `mempool-space` is a shared intelligence instance (Anti-Fraud Circle first); `mint-explorer` is the mint desk's own explorer and is not general employee access. Neither name is on shipped allowlists. Public mempool.space is not these connectors.
 - `quay/profiles/soc-crosswalk.toml` — the same control set, plus criteria an auditor can test. `attestation = true` is rejected at load.
 - `quay/profiles/credit-union-mint.toml` — the lab profile for `mint/`: governed treasury intents, named destinations, units, thresholds, and alpha features.
 

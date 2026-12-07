@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 
 use crate::error::QuayError;
 use crate::future::{connector_alpha_feature, destination_alpha_feature};
+use crate::mempool::{self, is_mempool_overlay_connector, is_mint_explorer_connector};
 use crate::mining::{self, is_mining_connector};
 use crate::profile::{MiningLimits, Profile};
 use crate::types::{
@@ -193,6 +194,9 @@ impl Ledger {
                         None,
                     )?;
                 }
+                if is_mempool_overlay_connector(&connector) {
+                    mempool::validate_mempool_request(&connector, &request)?;
+                }
                 (Some(connector), vendor_decision_id)
             }
             other => return Err(QuayError::ForbiddenAction(other)),
@@ -203,6 +207,8 @@ impl Ledger {
         let connector_name = connector.as_deref().unwrap_or("");
         let detail = if is_mining_connector(connector_name) {
             mining::mining_detail(&request, connector_name)
+        } else if is_mempool_overlay_connector(connector_name) {
+            mempool::mempool_detail(connector_name)
         } else {
             connector
                 .clone()
@@ -388,6 +394,15 @@ impl Ledger {
         }
         if intent.kind.compliance_decides() && actor.role != Role::Compliance {
             return Err(QuayError::ComplianceDecides(intent.kind));
+        }
+        if decision == Decision::Approve
+            && intent
+                .connector
+                .as_deref()
+                .is_some_and(is_mint_explorer_connector)
+            && actor.role != Role::Compliance
+        {
+            return Err(QuayError::MintExplorerRestricted);
         }
 
         let (kind, status) = match decision {

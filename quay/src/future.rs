@@ -1,5 +1,25 @@
-//! Reserved future connectors: bring-your-own member wallets, and vault
-//! lanes that are not on shipped profiles.
+//! Future connector names: bring-your-own wallets, the mempool overlay,
+//! and vault lanes that are not on shipped profiles.
+//!
+//! Members keep the Lightning wallet they already have. The credit union's
+//! existing member app (the core-banking vendor app, not Bitcoin Quay) shows
+//! only the rail balance the core records. It does not surface wallet
+//! capabilities. ZEUS is the first reserved wallet name; more Lightning
+//! wallets append to [`BYO_WALLETS`] the same way. Altcoin wallets are a
+//! later lane and are not named here.
+//!
+//! The mempool overlay lives in [`crate::mempool`]: a shared intelligence
+//! instance (`mempool-space`) that tasks such as Anti-Fraud Circle can
+//! attach to, and a separate mint-desk explorer that is not general
+//! employee access.
+//!
+//! Future vaults are a separate catalog from those wallets. Espresso PQSB
+//! is the first reserved vault name; it is a reserve lock, not a member
+//! surface.
+
+use crate::mempool::{
+    ANTI_FRAUD_CIRCLE, MEMPOOL_SPACE, MINT_EXPLORER, is_mempool_overlay_connector,
+};
 
 /// First reserved bring-your-own member wallet: [ZEUS Wallet](https://zeusln.com/).
 ///
@@ -31,7 +51,13 @@ pub const FUTURE_VAULTS: &[&str] = &[PQSB_VAULT];
 
 /// Connector names reserved for a later sidecar or vault lane. Not on
 /// shipped profiles.
-pub const FUTURE_CONNECTORS: &[&str] = &[ZEUS_LN, PQSB_VAULT];
+pub const FUTURE_CONNECTORS: &[&str] = &[
+    ZEUS_LN,
+    MEMPOOL_SPACE,
+    ANTI_FRAUD_CIRCLE,
+    MINT_EXPLORER,
+    PQSB_VAULT,
+];
 
 pub fn is_byo_wallet_connector(connector: &str) -> bool {
     BYO_WALLETS.contains(&connector)
@@ -42,7 +68,9 @@ pub fn is_future_vault_connector(connector: &str) -> bool {
 }
 
 pub fn is_future_connector(connector: &str) -> bool {
-    FUTURE_CONNECTORS.contains(&connector)
+    is_byo_wallet_connector(connector)
+        || is_mempool_overlay_connector(connector)
+        || is_future_vault_connector(connector)
 }
 
 /// The alpha feature a profile must enable before this connector can be used.
@@ -70,7 +98,6 @@ mod tests {
         assert_eq!(ZEUS_LN, "zeus-ln");
         assert_eq!(BYO_WALLETS[0], ZEUS_LN);
         assert_eq!(BYO_WALLETS, &[ZEUS_LN]);
-        assert_eq!(FUTURE_CONNECTORS, &[ZEUS_LN, PQSB_VAULT]);
         assert!(is_byo_wallet_connector(ZEUS_LN));
         assert!(is_future_connector(ZEUS_LN));
         assert!(!is_byo_wallet_connector("ldk-lightning"));
@@ -78,7 +105,32 @@ mod tests {
         // Additional Lightning wallets append to BYO_WALLETS. Altcoin names
         // do not belong on this list.
         assert!(!is_byo_wallet_connector("core-query"));
+        assert!(!is_byo_wallet_connector(MEMPOOL_SPACE));
+        assert!(!is_byo_wallet_connector(ANTI_FRAUD_CIRCLE));
+        assert!(!is_byo_wallet_connector(MINT_EXPLORER));
         assert!(!is_byo_wallet_connector(PQSB_VAULT));
+    }
+
+    #[test]
+    fn future_connectors_keep_wallets_mempool_and_vaults_apart() {
+        assert_eq!(
+            FUTURE_CONNECTORS,
+            &[
+                ZEUS_LN,
+                MEMPOOL_SPACE,
+                ANTI_FRAUD_CIRCLE,
+                MINT_EXPLORER,
+                PQSB_VAULT
+            ]
+        );
+        assert!(is_future_connector(MEMPOOL_SPACE));
+        assert!(is_future_connector(ANTI_FRAUD_CIRCLE));
+        assert!(is_future_connector(MINT_EXPLORER));
+        assert!(is_future_connector(PQSB_VAULT));
+        assert!(!is_future_connector("cdk-mint"));
+        assert!(!is_future_connector("core-query"));
+        assert!(!is_future_vault_connector(ZEUS_LN));
+        assert!(!is_future_vault_connector(MEMPOOL_SPACE));
     }
 
     #[test]

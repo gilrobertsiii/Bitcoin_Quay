@@ -51,6 +51,37 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "A listing here does not authorize the connector. No sidecar ships in this tree. The Cashu API stays desk-only. Lab mint remains on regtest/signet.",
   },
   {
+    id: "mempool-overlay",
+    name: "Mempool overlay",
+    tagline:
+      "Separate Quay addition: a shared intelligence mempool other tasks can attach to, plus a mint-desk explorer that is not general employee access. Not a mint product, not a broadcast path, not public mempool.space.",
+    status: "pre-alpha",
+    githubUrl: "https://github.com/gilrobertsiii/Bitcoin_Quay/tree/main/quay",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/MEMPOOL.md",
+    license: "MIT",
+    quayFit:
+      "Lives in the quay/ crate: `mempool-space` and `anti-fraud-circle` on the intelligence lane (Checker may enroll; no till or vault scripts); `mint-explorer` only on mint-door profiles, Compliance-only. Shipped profiles do not list these names. Confirmed ScriptWatcher and auditor balances ignore mempool.",
+    note:
+      "A listing here does not authorize the connectors. No sidecar ships in this tree.",
+  },
+  {
+    id: "mempool-space",
+    name: "Mempool (self-hosted explorer)",
+    tagline:
+      "Open-source Bitcoin explorer and mempool visualizer. First reserved intelligence mempool (`mempool-space`): a private instance other tasks — Anti-Fraud Circle first — can attach to. Not the mint desk explorer, not public mempool.space, not a wallet, not a broadcast path.",
+    status: "pre-alpha",
+    githubUrl: "https://github.com/mempool/mempool",
+    websiteUrl: "https://mempool.space",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/MEMPOOL.md",
+    license: "AGPL-3.0-or-later",
+    quayFit:
+      "Future connector: shared intelligence overlay, separate from the enclosed mint. Till, vault, and mining scripts stay off this instance so it is not general employee access to mint UTXOs. The mint desk uses `mint-explorer` instead. Confirmed ScriptWatcher and auditor balances ignore mempool. Shipped profiles do not list `mempool-space`. Mempool Wallet, if enrolled later, would be a BYO wallet name.",
+    note:
+      "A listing here does not authorize the connector. No sidecar ships in this tree. Do not query the public mempool.space API with till or vault scripts.",
+  },
+  {
     id: "anti-fraud-circle",
     name: "Anti-Fraud Circle",
     tagline:
@@ -61,7 +92,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "https://github.com/gilrobertsiii/anti-fraud-circle/blob/main/docs/TESTING.md",
     license: "MIT OR Apache-2.0",
     quayFit:
-      "Runs beside the node (like blvm-payment). Future Quay connector profile; regtest/signet only today.",
+      "Runs beside the node (like blvm-payment). First intelligence task on the enhanced mempool overlay (`anti-fraud-circle` consumes `mempool-space`). Future Quay connector; regtest/signet only today. Does not receive mint till or vault scripts.",
     note:
       "Enable GitHub Pages on the repo if you want a dedicated docs URL on this card.",
   },

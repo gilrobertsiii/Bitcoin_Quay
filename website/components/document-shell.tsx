@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import "@/app/globals.css";
+import "@/components/pulse-chrome.css";
 import { Shell } from "@/components/shell";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_META } from "@/lib/i18n/locales";
