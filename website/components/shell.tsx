@@ -33,7 +33,8 @@ export function Shell({ locale, children }: ShellProps) {
       <header className="bar">
         <div className="container bar-inner">
           <Link className="wordmark" href={localizePath("/", locale)}>
-            {shell.wordmarkBitcoin} <span>{shell.wordmarkQuay}</span>
+            <span className="pulse-wordmark-text">{shell.wordmarkBitcoin} <span>{shell.wordmarkQuay}</span></span>
+            <img className="pulse-wordmark-image" src="/pulse/BQ-Bitcoin-Quay-Pulse.svg" width="205" height="38" alt={`${shell.wordmarkBitcoin} ${shell.wordmarkQuay}`} />
           </Link>
           <nav aria-label={shell.nav.home}>
             {nav.map((item) => (
