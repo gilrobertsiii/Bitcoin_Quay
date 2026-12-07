@@ -35,13 +35,16 @@ export function getAllRoutes(locale: Locale): readonly RouteSeoConfig[] {
 
 export const ALL_ROUTES: readonly RouteSeoConfig[] = getAllRoutes("en");
 
+const homeShareDescription = "Open-source tools for institutions to run a Bitcoin node, verify transactions for themselves, and record how the node is run. Starting with credit unions and CDFIs.";
+
+function shareImageUrl(locale: Locale) {
+  return absoluteUrl(locale === "en" ? "/opengraph-image" : `/${locale}/opengraph-image`) + "?v=pulse-5-5";
+}
+
 export function buildRootMetadata(locale: Locale = "en"): Metadata {
   const dict = getDictionary(locale);
   const home = dict.routes.home;
-  const ogImageUrl =
-    locale === "en"
-      ? absoluteUrl("/opengraph-image")
-      : absoluteUrl(`/${locale}/opengraph-image`);
+  const ogImageUrl = shareImageUrl(locale);
 
   const alternatesLanguages = buildHreflangAlternates("/", absoluteUrl);
 
@@ -71,7 +74,7 @@ export function buildRootMetadata(locale: Locale = "en"): Metadata {
       url: absoluteUrl(localizePath("/", locale)),
       siteName: SITE_NAME,
       title: home.ogTitle,
-      description: dict.description,
+      description: locale === "en" ? homeShareDescription : dict.description,
       images: [
         {
           url: ogImageUrl,
@@ -84,7 +87,7 @@ export function buildRootMetadata(locale: Locale = "en"): Metadata {
     twitter: {
       card: "summary_large_image",
       title: home.ogTitle,
-      description: dict.description,
+      description: locale === "en" ? homeShareDescription : dict.description,
       images: [ogImageUrl],
     },
     robots: {
@@ -111,10 +114,7 @@ export function buildPageMetadata(
   const dict = getDictionary(locale);
   const config = dict.routes[key];
   const url = absoluteUrl(localizePath(config.path, locale));
-  const ogImageUrl =
-    locale === "en"
-      ? absoluteUrl("/opengraph-image")
-      : absoluteUrl(`/${locale}/opengraph-image`);
+  const ogImageUrl = shareImageUrl(locale);
 
   return {
     title:
@@ -141,7 +141,7 @@ export function buildPageMetadata(
       url,
       siteName: SITE_NAME,
       title: config.ogTitle,
-      description: config.description,
+      description: key === "home" && locale === "en" ? homeShareDescription : config.description,
       images: [
         {
           url: ogImageUrl,
@@ -154,7 +154,7 @@ export function buildPageMetadata(
     twitter: {
       card: "summary_large_image",
       title: config.ogTitle,
-      description: config.description,
+      description: key === "home" && locale === "en" ? homeShareDescription : config.description,
       images: [ogImageUrl],
     },
     robots: {
