@@ -1,10 +1,13 @@
 import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 import { ECOSYSTEM_LISTINGS } from "@/lib/ecosystem-listings";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { localizePath } from "@/lib/i18n/paths";
+import { ecosystemJsonLd } from "@/lib/json-ld";
 
 type EcosystemViewProps = {
   locale: Locale;
@@ -12,11 +15,14 @@ type EcosystemViewProps = {
 
 export function EcosystemView({ locale }: EcosystemViewProps) {
   const dict = getDictionary(locale);
-  const { ecosystemPage, nonCertificationNotice, breadcrumbs } = dict;
+  const { ecosystemPage, nonCertificationNotice, breadcrumbs, faqs, faqSection } =
+    dict;
   const listings = ECOSYSTEM_LISTINGS;
 
   return (
     <div className="container page-body">
+      <JsonLd data={ecosystemJsonLd(locale)} />
+
       <Breadcrumbs
         ariaLabel={breadcrumbs.ariaLabel}
         items={[
@@ -109,6 +115,13 @@ export function EcosystemView({ locale }: EcosystemViewProps) {
           </Link>
         </p>
       </section>
+
+      <FaqSection
+        kicker={faqSection.kicker}
+        heading={ecosystemPage.faqHeading}
+        intro={ecosystemPage.faqIntro}
+        items={faqs.ecosystem}
+      />
     </div>
   );
 }

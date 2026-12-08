@@ -8,6 +8,7 @@ import {
   UPSTREAM_REPO_URL,
   absoluteUrl,
 } from "@/lib/copy";
+import { ECOSYSTEM_LISTINGS } from "@/lib/ecosystem-listings";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import {
@@ -329,6 +330,71 @@ export function breakdownJsonLd(locale: Locale): JsonLdNode {
       ),
       glossaryNode(locale),
       faqPageNode(`${url}#faq`, dict.faqs.breakdown),
+    ],
+  };
+}
+
+function ecosystemItemListNode(id: string): JsonLdNode {
+  return {
+    "@type": "ItemList",
+    "@id": id,
+    name: "Bitcoin Quay ecosystem directory listings",
+    numberOfItems: ECOSYSTEM_LISTINGS.length,
+    itemListOrder: "https://schema.org/ItemListUnordered",
+    itemListElement: ECOSYSTEM_LISTINGS.map((listing, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: listing.name,
+      item: {
+        "@type": "SoftwareApplication",
+        name: listing.name,
+        description: listing.quayFit,
+        applicationCategory: "FinanceApplication",
+        softwareVersion: listing.status,
+        license: listing.license,
+        url: listing.websiteUrl ?? listing.githubUrl ?? listing.docsUrl,
+      },
+    })),
+  };
+}
+
+export function ecosystemJsonLd(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
+  const config = dict.routes.ecosystem;
+  const url = absoluteUrl(localizePath("/ecosystem", locale));
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organizationNode(locale),
+      websiteNode(locale),
+      softwareSourceCodeNode(locale),
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: config.title,
+        description: config.description,
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": SOFTWARE_ID },
+        datePublished: SITE_DATE_PUBLISHED,
+        dateModified: SITE_DATE_MODIFIED,
+        inLanguage: LOCALE_META[locale].htmlLang,
+      },
+      breadcrumbNode(
+        [
+          {
+            name: dict.breadcrumbs.home,
+            path: localizePath("/", locale),
+          },
+          {
+            name: dict.ecosystemPage.breadcrumbCurrent,
+            path: localizePath("/ecosystem", locale),
+          },
+        ],
+        `${url}#breadcrumb`,
+      ),
+      ecosystemItemListNode(`${url}#ecosystem-listings`),
+      faqPageNode(`${url}#faq`, dict.faqs.ecosystem),
     ],
   };
 }

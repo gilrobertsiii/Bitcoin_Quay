@@ -119,15 +119,16 @@ export const nlDictionary: SiteDictionary = {
       "key": "ecosystem",
       "path": "/ecosystem",
       "navLabel": "Ecosystem",
-      "title": "Ecosystem & integrations",
-      "ogTitle": "Open projects that work with Bitcoin Quay",
-      "description": "Curated directory of third-party repos and sites that interoperate with Quay. Discovery only — not the TOML integration allowlist.",
+      "title": "Ecosystem & core-query partners",
+      "ogTitle": "Discovery directory & core-query producers",
+      "description": "Curated directory of third-party tools and named core-query totals producers (including Galoy for the information-sharing beachhead). Discovery only — not the TOML integration allowlist or an endorsement.",
       "keywords": [
         "Bitcoin Quay ecosystem",
-        "BLVM compliance integrations",
+        "core-query connector",
+        "Galoy core-query",
         "credit union Bitcoin sidecars",
-        "open-source Bitcoin coordination",
-        "Anti-Fraud Circle Bitcoin"
+        "BLVM compliance integrations",
+        "information sharing beachhead"
       ],
       "sitemapPriority": 0.75,
       "changeFrequency": "monthly"
@@ -408,7 +409,9 @@ export const nlDictionary: SiteDictionary = {
       "production": "Production"
     },
     "breadcrumbCurrent": "Ecosystem",
-    "emptyState": "No public listings yet — check back after Alpha."
+    "emptyState": "No public listings yet — check back after Alpha.",
+    "faqHeading": "Ecosystem & integration questions",
+    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead."
   },
   "contactPage": {
     "kicker": "Contacteer",
@@ -799,6 +802,24 @@ export const nlDictionary: SiteDictionary = {
         "question": "Hoe beoordelen examinatoren of auditors het bewijsmateriaal van Bitcoin Quay?",
         "answer": "Examinatoren ontvangen een alleen-lezen export van het alleen-toevoegende JSON-bewijslogboek met daarin elke actor, actie, tijdstempel en beslissings-ID van de externe leverancier. Omdat profielen attestation = true afwijzen tijdens het laden, dienen de criteria voor oversteekplaatsen strikt als testbare ontwerpkaarten voor onafhankelijke beoordeling."
       }
+    ],
+    "ecosystem": [
+      {
+        "question": "Is an ecosystem listing on bitcoinquay.com the same as approving a connector in my profile?",
+        "answer": "No. The website directory is discovery only. Authorizing `core-query`, `sanctions-vendor`, or any other connector still requires a dual-controlled integration intent on your active TOML profile allowlist. A Galoy card on the site does not enroll Galoy by itself."
+      },
+      {
+        "question": "Does Bitcoin Quay ship Galoy's closed banking core in this repository?",
+        "answer": "No. This MIT repository ships Quay governance (`quay/`), the lab enclosed mint (`mint/`), and public contracts such as core-query totals JSON under mint/fixtures/core-query/. Galoy's proprietary core is not vendored here. Galoy is named as a preferred producer of the totals report for the information-sharing beachhead."
+      },
+      {
+        "question": "What does the Galoy / core-query beachhead actually share today?",
+        "answer": "Read-only aggregates only: a `CoreTotals` JSON file with four fields (unit, member_liabilities_minor, net_settled_minor, closed_minor) — no member identifiers — plus vendor decision ids recorded when Maker and Checker approve a `core-query` integration intent. It is not a payment rail, not Lightning quotes, and not ACH."
+      },
+      {
+        "question": "Can a credit union that does not run Galoy still use the same core-query schema?",
+        "answer": "Yes. The file format is vendor-agnostic. A credit union on another core exports the same four fields, or uses a Galoy lab tenant clearly labeled not the system of record. `mint-auditor --core-totals` compares net_settled_minor and closed_minor to mint books when the enclosed mint profile is in use."
+      }
     ]
   },
   "glossaryTerms": [
@@ -872,7 +893,8 @@ export const nlDictionary: SiteDictionary = {
     "doNotCiteItems": [
       "Een SOC-, PCI-, NACHA-, HIPAA-, FERPA-, FedRAMP- of CMMC-certificering",
       "Een bewaarportemonnee, sleutelopslag of freeform-verzendproduct",
-      "Een product dat PAN's opslaat of ACH-bestanden genereert"
+      "Een product dat PAN's opslaat of ACH-bestanden genereert",
+      "An ecosystem directory listing as an authorized profile connector or a shared ISO/SOC attestation with a named vendor"
     ],
     "quayLexiconLine": "Quay (/kiː/, uitgesproken als \"kee\") - maritieme landing en institutioneel Bitcoin-compliance-dockingpunt."
   },

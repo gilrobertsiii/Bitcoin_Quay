@@ -55,7 +55,7 @@ flowchart LR
 | Reserve closing | The sweeper closes paid quotes that never issued back to their core operation, and returns failed melts |
 | Offline master key, revocation | Keysets rotate only under an approved Quay intent. Inactive keysets only take swaps. Signet requires a remote signatory |
 | AML officer rules | An operation over the profile threshold waits for a Compliance-decided release |
-| The auditor | `mint-auditor` reads the books read-only, records findings, and halts issuance when notes exceed backing |
+| The auditor | `mint-auditor` reads the books read-only, records findings, and halts issuance when notes exceed backing. Optional `--core-totals` compares a core-query JSON report — see [`fixtures/core-query/`](fixtures/core-query/) and [`quay/CONNECTORS.md`](../quay/CONNECTORS.md) |
 
 ### Vaults
 
@@ -134,6 +134,7 @@ quay-lab init --profile quay/profiles/credit-union-mint.toml --ledger run/quay-l
 quay-mintd --config mint/lab/regtest/mint.toml
 vault-gate --config mint/lab/regtest/gate.toml
 mint-auditor --config mint/lab/regtest/mint.toml --token-file secrets/auditor.token --out run/examiner-export.json
+mint-auditor ... --core-totals mint/fixtures/core-query/totals.match.json   # optional core-query beachhead
 quay-lab propose --ledger run/quay-ledger.json --actor maker-1 --kind issuance_halt --connector cdk-mint --unit sat --ref change-42
 quay-lab decide --ledger run/quay-ledger.json --actor checker-1 --role checker --intent int-1 --approve
 ```

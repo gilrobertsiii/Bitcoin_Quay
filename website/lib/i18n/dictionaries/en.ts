@@ -1,6 +1,7 @@
 import type { SiteDictionary } from "@/lib/i18n/types";
 import {
   BREAKDOWN_FAQS,
+  ECOSYSTEM_FAQS,
   GLOSSARY_TERMS,
   HOME_CONTENT,
   INDUSTRIES,
@@ -137,16 +138,17 @@ export const enDictionary: SiteDictionary = {
       key: "ecosystem",
       path: "/ecosystem",
       navLabel: "Ecosystem",
-      title: "Ecosystem & integrations",
-      ogTitle: "Open projects that work with Bitcoin Quay",
+      title: "Ecosystem & core-query partners",
+      ogTitle: "Discovery directory & core-query producers",
       description:
-        "Curated directory of third-party repos and sites that interoperate with Quay. Discovery only — not the TOML integration allowlist.",
+        "Curated directory of third-party tools and named core-query totals producers (including Galoy for the information-sharing beachhead). Discovery only — not the TOML integration allowlist or an endorsement.",
       keywords: [
         "Bitcoin Quay ecosystem",
-        "BLVM compliance integrations",
+        "core-query connector",
+        "Galoy core-query",
         "credit union Bitcoin sidecars",
-        "open-source Bitcoin coordination",
-        "Anti-Fraud Circle Bitcoin",
+        "BLVM compliance integrations",
+        "information sharing beachhead",
       ],
       sitemapPriority: 0.75,
       changeFrequency: "monthly",
@@ -441,6 +443,9 @@ export const enDictionary: SiteDictionary = {
     },
     breadcrumbCurrent: "Ecosystem",
     emptyState: "No public listings yet — check back after Alpha.",
+    faqHeading: "Ecosystem & integration questions",
+    faqIntro:
+      "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead.",
   },
   contactPage: {
     kicker: "Contact",
@@ -474,6 +479,7 @@ export const enDictionary: SiteDictionary = {
     industries: INDUSTRIES_FAQS,
     project: PROJECT_FAQS,
     breakdown: BREAKDOWN_FAQS,
+    ecosystem: ECOSYSTEM_FAQS,
   },
   glossaryTerms: [
     {
@@ -523,6 +529,7 @@ export const enDictionary: SiteDictionary = {
       "A SOC, PCI, NACHA, HIPAA, FERPA, FedRAMP, or CMMC certification",
       "A custodial wallet, key storage, or freeform send product",
       "A product that stores PANs or generates ACH files",
+      "An ecosystem directory listing as an authorized profile connector or a shared ISO/SOC attestation with a named vendor",
     ],
     quayLexiconLine:
       'Quay (/kiː/, pronounced "kee") — maritime landing and institutional Bitcoin compliance docking point.',

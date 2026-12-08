@@ -9,6 +9,7 @@ import {
   UPSTREAM_REPO_URL,
   absoluteUrl,
 } from "@/lib/copy";
+import { ECOSYSTEM_LISTINGS } from "@/lib/ecosystem-listings";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_LIST } from "@/lib/i18n/locales";
@@ -20,6 +21,7 @@ export function buildLlmsTxt(locale: Locale = "en"): string {
     dict.routes.home,
     dict.routes.industries,
     dict.routes.project,
+    dict.routes.ecosystem,
     dict.routes.breakdown,
     dict.routes.contact,
   ];
@@ -145,10 +147,27 @@ ${frameworks}
     .map((g) => `- **${g.term}**: ${g.definition}`)
     .join("\n");
 
+  const ecosystemListings = ECOSYSTEM_LISTINGS.map((listing) => {
+    const urls = [
+      listing.githubUrl ? `GitHub: ${listing.githubUrl}` : null,
+      listing.websiteUrl ? `Website: ${listing.websiteUrl}` : null,
+      listing.docsUrl ? `Docs: ${listing.docsUrl}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return `### ${listing.name} (${listing.status})
+
+- License: ${listing.license}
+- Fit: ${listing.quayFit}
+${listing.note ? `- Note: ${listing.note}` : ""}
+${urls ? `- Links: ${urls}` : ""}`;
+  }).join("\n\n");
+
   const allFaqs = [
     ...dict.faqs.industries,
     ...dict.faqs.project,
     ...dict.faqs.breakdown,
+    ...dict.faqs.ecosystem,
   ]
     .map((f) => `### ${f.question}\n\n${f.answer}`)
     .join("\n\n");
@@ -183,6 +202,10 @@ ${repoMap}
 ## Plain-English glossary
 
 ${glossary}
+
+## Ecosystem directory (discovery only — not the TOML allowlist)
+
+${ecosystemListings}
 
 ## Frequently asked questions
 
