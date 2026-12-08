@@ -30,16 +30,12 @@ fn overlay_splits_intelligence_from_the_mint_desk() {
     assert_eq!(INTELLIGENCE_CONNECTORS, &[MEMPOOL_SPACE, ANTI_FRAUD_CIRCLE]);
     assert_eq!(INTELLIGENCE_TASKS, &[ANTI_FRAUD_CIRCLE]);
     assert_eq!(EXPLORERS, &[MEMPOOL_SPACE, MINT_EXPLORER]);
-    assert_eq!(
-        FUTURE_CONNECTORS,
-        &[
-            ZEUS_LN,
-            MEMPOOL_SPACE,
-            ANTI_FRAUD_CIRCLE,
-            MINT_EXPLORER,
-            quay::PQSB_VAULT
-        ]
-    );
+    assert!(FUTURE_CONNECTORS.contains(&ZEUS_LN));
+    assert!(FUTURE_CONNECTORS.contains(&MEMPOOL_SPACE));
+    assert!(FUTURE_CONNECTORS.contains(&ANTI_FRAUD_CIRCLE));
+    assert!(FUTURE_CONNECTORS.contains(&MINT_EXPLORER));
+    assert!(FUTURE_CONNECTORS.contains(&quay::PQSB_VAULT));
+    assert!(FUTURE_CONNECTORS.contains(&quay::SETTLEMENT_MINT));
     assert!(is_intelligence_connector(MEMPOOL_SPACE));
     assert!(is_intelligence_connector(ANTI_FRAUD_CIRCLE));
     assert!(is_intelligence_task(ANTI_FRAUD_CIRCLE));

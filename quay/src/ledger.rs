@@ -173,6 +173,9 @@ impl Ledger {
                     .filter(|name| !name.is_empty())
                     .ok_or(QuayError::MissingConnector)?
                     .to_string();
+                if crate::future::is_refused_swap_connector(&connector) {
+                    return Err(QuayError::UnknownConnector(connector));
+                }
                 if !self.connectors.contains(&connector) {
                     return Err(QuayError::UnknownConnector(connector));
                 }
@@ -181,6 +184,10 @@ impl Ledger {
                 if self.require_vendor_decision_id && vendor_decision_id.is_none() {
                     return Err(QuayError::MissingVendorDecisionId);
                 }
+                crate::future::validate_byow_integration_request(
+                    &connector,
+                    vendor_decision_id.as_deref(),
+                )?;
                 if is_mining_connector(&connector) {
                     let limits = self
                         .mining
@@ -279,6 +286,9 @@ impl Ledger {
             .filter(|name| !name.is_empty())
             .ok_or(QuayError::MissingConnector)?
             .to_string();
+        if crate::future::is_refused_swap_connector(&connector) {
+            return Err(QuayError::UnknownConnector(connector));
+        }
         if !self.connectors.contains(&connector) {
             return Err(QuayError::UnknownConnector(connector));
         }

@@ -75,11 +75,57 @@ The attachment point is the mint Lightning door (`ldk-lightning`), over BOLT11:
 4. The desk issues or melts notes. The member never holds those notes.
 5. Core banking credits or debits the rail balance the member app already shows.
 
+Master catalog and build order: [`docs/plans/byow-inbound-integration.md`](../docs/plans/byow-inbound-integration.md). Kernel names live in `quay/src/future.rs`. Nothing below ships on [`credit-union.toml`](profiles/credit-union.toml), [`credit-union-mint.toml`](profiles/credit-union-mint.toml), or [`soc-crosswalk.toml`](profiles/soc-crosswalk.toml) until that row's sidecar exists.
+
+### BYO wallets (`BYO_WALLETS`)
+
 | Connector | Product | Attach at |
 |-----------|---------|-----------|
 | `zeus-ln` | [ZEUS Wallet](https://zeusln.com/) (AGPL-3.0-or-later) | Mint Lightning door, BOLT11 |
+| `blixt-ln` | [Blixt Wallet](https://blixtwallet.github.io) (MIT) | Same BOLT11; separate allowlist toggle |
+| `alby` | [Alby Hub](https://guides.getalby.com/user-guide/alby-hub) (Apache-2.0) | Same |
+| `eclair-mobile` | [Eclair Mobile](https://github.com/ACINQ/eclair-mobile) (Apache-2.0; sunset) | BOLT11 / BIP21 only — no LNURL |
+| `phoenix` | [Phoenix](https://phoenix.acinq.co) (Apache-2.0) | Same; `phoenixd` is not this connector |
+| `breez-sdk` | [Breez Spark SDK](https://sdk-doc-spark.breez.technology) (MIT) | CU embeds non-custodial app — not Greenlight |
+| `nwc-lightning` | [NWC / NIP-47](https://docs.nwc.dev) | Wallet not listed? — member-side pay only |
+| `seedsigner` | [SeedSigner](https://seedsigner.com/) (MIT) | On-chain settlement + UTXO veto — not BOLT11 |
+| `address-watch` | Public address / paper catch-all | Read-only watch — never seed or brain wallet |
 
-`zeus-ln` is **not** a replacement for `ldk-lightning`. ZEUS is one member wallet. `ldk-lightning` is the mint's own Lightning node. Further Lightning wallets get their own row in this table and an entry in `BYO_WALLETS`; they still attach here.
+`nwc-lightning` must not store `nostr+walletconnect://…` or `secret=` on the ledger. `loop-swap` and `boltz-swap` are **not** catalogued; intents always refuse them as unknown connectors.
+
+### Protocol glue (`PROTOCOL_GLUE`)
+
+| Connector | Role |
+|-----------|------|
+| `lnurl-gateway` | LUD-06 / LUD-16 locator in front of the same mint BOLT11 (`minSendable == maxSendable`, unique callback per operation). Not a wallet. |
+
+### Settlement plugins (`SETTLEMENT_PLUGINS`)
+
+| Connector | Role |
+|-----------|------|
+| `settlement-mint` | **Role** of existing `ldk-lightning` / `cdk-mint` — not a second mint binary |
+| `settlement-galoy` | Reserved — self-host vs hosted Blink vs 2026 core TBD |
+| `settlement-btcpay` | Greenfield store invoices, one per operation |
+| `settlement-lnd` | CU-operated LND receive |
+| `settlement-cln` | CU-operated Core Lightning receive |
+
+Source wallet ids (`zeus-ln`, …) stay separate from settlement ids. The member still pays one BOLT11 from the selected settlement plugin.
+
+### Beachheads (`BEACHHEAD_CONNECTORS`)
+
+| Connector | Alpha | Unit | Role |
+|-----------|-------|------|------|
+| `liquid-beachhead` | `liquid` | `lbtc` | Read-only door — must not credit `sat` |
+| `ark-beachhead` | `ark` | `vtxo` | Read-only door — must not credit `sat` |
+
+### Future vaults (`FUTURE_VAULTS`)
+
+| Connector | Product |
+|-----------|---------|
+| `pqsb-vault` | [Espresso PQSB](https://github.com/EspressoSystems/pqsb) — see below |
+| `psbt-multisig` | Sparrow / Specter treasury PSBT coordinators via `vault-gate` |
+
+`zeus-ln` is **not** a replacement for `ldk-lightning`. ZEUS is one member wallet. `ldk-lightning` is the mint's own Lightning node.
 
 ### Out of scope
 
