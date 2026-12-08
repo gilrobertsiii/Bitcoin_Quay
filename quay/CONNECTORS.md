@@ -20,6 +20,37 @@ This describes control design. It is not a certification, and it is not an endor
 
 `stable-channels-lsp` is the Stable Channels alpha door. It is not on shipped profiles. Activation needs the three locks in [`mint/README.md`](../mint/README.md).
 
+## Core-query producers (information sharing)
+
+`core-query` is already on shipped profiles. Maker and Checker approve an `integration` intent with a **vendor decision id** from the core vendor. Quay records that enrollment in the hash-chained evidence log. This section is the beachhead: **totals and vendor ids only** — not payments, desk tokens, Lightning, vault co-sign, or ACH.
+
+Galoy is the preferred named producer of the totals report. Use the vendor decision id to distinguish Galoy from another core. Do **not** add a separate `galoy` connector name to profiles.
+
+### Totals contract
+
+The schema and fixtures live in [`mint/fixtures/core-query/`](../mint/fixtures/core-query/):
+
+- Four fields: `unit`, `member_liabilities_minor`, `net_settled_minor`, `closed_minor`
+- No member identifiers, PAN, ACH, or keys
+- `member_liabilities_minor` is **reported**; the auditor does not equate it to mint notes outstanding
+
+Mint-lab tenants pass the JSON to `mint-auditor --core-totals <path>`. Governance-only tenants (`credit-union`, no enclosed mint) enroll `core-query` and skip the file.
+
+### Two tenant types, one file
+
+| Tenant | Who writes the totals JSON |
+| --- | --- |
+| Already runs Galoy | Galoy books (sandbox first), exported read-only |
+| Does not run Galoy | The core they already use, or a Galoy lab tenant labeled **not** the system of record |
+
+Core conversion is out of scope for this beachhead. Ecosystem listings for Galoy are discovery only — see the Bitcoin Quay website — and do not authorize a connector beyond what the profile already ships.
+
+### Out of scope
+
+- Invoices, desk service tokens, live `X-Quay-Operation-Id` quote loops
+- Bria, Cala, or vendoring Galoy's closed core in this repository
+- Galoy executing a Quay-approved treasury payout from this slice
+
 ## Bring-your-own wallets (future)
 
 Members who already have a self-custodial Lightning wallet can settle with a credit union **without depositing that wallet into the mint**. The mint still holds notes only at institutional desks. Member balances stay in core banking. Every Lightning movement still carries a core operation id.

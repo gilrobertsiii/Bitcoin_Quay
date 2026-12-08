@@ -45,6 +45,8 @@ Canonical: ${absoluteUrl("/")}
 # - Pre-Alpha invite-only repo; public open source upon Alpha release
 # - Control design only: NO SOC, PCI, NACHA, HIPAA, FERPA, FedRAMP, or CMMC certification claims
 # - Refuses key custody, freeform wallet send, PAN storage, and ACH file generation
+# - Ecosystem listings on /ecosystem are discovery only, not the profile integration allowlist
+# - Galoy is named as a core-query totals producer for the information-sharing beachhead; closed Galoy core is not shipped in this repo
 `;
 
 export function GET() {

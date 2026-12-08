@@ -35,6 +35,22 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "Also ships mint-vault (BitVault B-SSL and descriptor vault-gate), mint-auditor, and mint-lab. Not for production member data.",
   },
   {
+    id: "galoy",
+    name: "Galoy",
+    tagline:
+      "Software-native banking core and public stack (Cala, Bria, and related repos). Bitcoin Quay's information-sharing beachhead uses the shipped `core-query` connector with Galoy as a preferred totals producer — not a Lightning rail, not custody, not ACH.",
+    status: "evaluation",
+    githubUrl: "https://github.com/GaloyMoney",
+    websiteUrl: "https://galoy.io",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
+    license: "Proprietary core; Apache-2.0 / MPL-2.0 public stack",
+    quayFit:
+      "Beachhead only: read-only `CoreTotals` JSON (four fields, no members) via `mint-auditor --core-totals`, plus dual-controlled `integration` intents on `core-query` with Galoy's vendor decision id. Works for credit unions already on Galoy or on another core using the same schema. Not a payment loop.",
+    note:
+      "A listing here does not add a connector (`core-query` is already on shipped profiles). This repository does not vendor Galoy's closed core. Galoy's ISO 27001 claim stays theirs; Quay profiles remain control design only.",
+  },
+  {
     id: "zeus-ln",
     name: "ZEUS Wallet",
     tagline:

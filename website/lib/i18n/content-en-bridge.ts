@@ -8,5 +8,6 @@ export {
   INDUSTRIES_FAQS,
   PROJECT_FAQS,
   BREAKDOWN_FAQS,
+  ECOSYSTEM_FAQS,
   GLOSSARY_TERMS,
 } from "@/lib/i18n/english-source";

@@ -231,6 +231,8 @@ export type SiteDictionary = {
     statusLabels: Record<EcosystemListingStatus, string>;
     breadcrumbCurrent: string;
     emptyState: string;
+    faqHeading: string;
+    faqIntro: string;
   };
   breakdownPage: {
     kicker: string;
@@ -326,6 +328,7 @@ export type SiteDictionary = {
     industries: readonly FaqItem[];
     project: readonly FaqItem[];
     breakdown: readonly FaqItem[];
+    ecosystem: readonly FaqItem[];
   };
   glossaryTerms: readonly GlossaryTerm[];
   mailto: {

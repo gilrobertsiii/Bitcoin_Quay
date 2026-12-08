@@ -233,6 +233,10 @@ pub struct AuditReport {
     pub doors: Vec<DoorLine>,
     pub findings: Vec<Finding>,
     pub halted: bool,
+    /// Partner core report when `mint-auditor` was given `--core-totals`. Echoed
+    /// on export for examiners; `member_liabilities_minor` is not equated to notes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub core_totals: Option<CoreTotals>,
     pub notice: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pqsb: Option<PqsbLocksExport>,
@@ -501,6 +505,7 @@ pub fn reconcile(
         doors: backing.doors.clone(),
         findings,
         halted: false,
+        core_totals: core.filter(|report| report.unit == unit).cloned(),
         notice: NOTICE,
         pqsb: None,
     }
@@ -950,6 +955,98 @@ units = ["sat"]
         );
     }
 
+    fn fixture_core_totals(name: &str) -> CoreTotals {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/core-query")
+            .join(name);
+        let raw = std::fs::read_to_string(&path).unwrap_or_else(|err| {
+            panic!("read fixture {}: {err}", path.display());
+        });
+        serde_json::from_str(&raw).unwrap_or_else(|err| {
+            panic!("parse fixture {}: {err}", path.display());
+        })
+    }
+
+    fn member_binding_net_1500() -> EnclosureBooks {
+        EnclosureBooks {
+            bindings: vec![BindingLine {
+                quote_id: "q-member".into(),
+                operation_id: "op-fixture-1".into(),
+                unit: "sat".into(),
+                direction: "in".into(),
+                state: "issued".into(),
+                settled_amount: 1_500,
+                movement_intent: None,
+            }],
+        }
+    }
+
+    fn books_for_core_fixture() -> (MintBooks, Backing) {
+        let mint = MintBooks {
+            keysets: vec![keyset("k1", true, 5_000, 1_000)],
+            mint_quotes: vec![],
+        };
+        let backing = Backing {
+            doors: vec![door(4_000, 4_000)],
+            vault_sat: 100_000,
+            vault_spends: vec![],
+        };
+        (mint, backing)
+    }
+
+    #[test]
+    fn core_query_fixture_match_has_no_core_mismatch() {
+        let core = fixture_core_totals("totals.match.json");
+        let (mint, backing) = books_for_core_fixture();
+        let report = reconcile(
+            "sat",
+            &mint,
+            &member_binding_net_1500(),
+            &backing,
+            &ledger(),
+            &[],
+            Some(&core),
+            10_000,
+            60,
+        );
+        assert!(
+            !report
+                .findings
+                .iter()
+                .any(|finding| finding.category() == "core_total_mismatch"),
+            "{:?}",
+            report.findings
+        );
+        assert_eq!(report.core_totals.as_ref(), Some(&core));
+    }
+
+    #[test]
+    fn core_query_fixture_mismatch_surfaces_core_total_mismatch() {
+        let core = fixture_core_totals("totals.mismatch.json");
+        let (mint, backing) = books_for_core_fixture();
+        let report = reconcile(
+            "sat",
+            &mint,
+            &member_binding_net_1500(),
+            &backing,
+            &ledger(),
+            &[],
+            Some(&core),
+            10_000,
+            60,
+        );
+        let fields: Vec<&str> = report
+            .findings
+            .iter()
+            .filter_map(|finding| match finding {
+                Finding::CoreTotalMismatch { field, .. } => Some(*field),
+                _ => None,
+            })
+            .collect();
+        assert!(fields.contains(&"net_settled_minor"), "{fields:?}");
+        assert!(fields.contains(&"closed_minor"), "{fields:?}");
+    }
+
     #[test]
     fn pqsb_examiner_fields_are_one_time_and_not_an_attestation() {
         let export = PqsbLocksExport {
@@ -974,6 +1071,7 @@ units = ["sat"]
                 label: "vault-pqsb:0".into(),
             }],
             halted: false,
+            core_totals: None,
             notice: NOTICE,
             pqsb: Some(export),
         };

@@ -21,7 +21,7 @@ export const MIT_LICENSE_URL = "https://opensource.org/license/mit";
 
 export const SITE_DATE_PUBLISHED = "2026-11-25";
 
-export const SITE_DATE_MODIFIED = "2026-11-28";
+export const SITE_DATE_MODIFIED = "2026-12-08";
 
 export const DESCRIPTION =
   "Bitcoin Quay is an open-source fork of the Bitcoin Commons BLVM node. It gives high-compliance industries—starting with credit unions and CDFIs—the open controls they need to run Bitcoin sovereignly behind their own walls.";

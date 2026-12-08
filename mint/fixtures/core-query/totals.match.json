@@ -1,0 +1,7 @@
+{
+  "unit": "sat",
+  "member_liabilities_minor": 25000,
+  "net_settled_minor": 1500,
+  "closed_minor": 0,
+  "producer": "example-core-query-vendor"
+}
