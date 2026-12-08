@@ -34,10 +34,10 @@ jobs:
     name: quay kernel
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@v4
       - name: Install toolchain from rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@a226078fbb8ddbf516e67e482df62dd41dd2de5f
+      - uses: Swatinem/rust-cache@v2
         with:
           workspaces: quay -> target
       - name: fmt
@@ -51,12 +51,12 @@ jobs:
     name: mint workspace
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@v4
       - name: Install protoc
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Install toolchain from rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@a226078fbb8ddbf516e67e482df62dd41dd2de5f
+      - uses: Swatinem/rust-cache@v2
         with:
           workspaces: mint -> target
       - name: fmt
@@ -79,12 +79,12 @@ jobs:
     needs: [quay, mint]
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@v4
       - name: Install protoc
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Install toolchain from rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@a226078fbb8ddbf516e67e482df62dd41dd2de5f
+      - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             . -> target
