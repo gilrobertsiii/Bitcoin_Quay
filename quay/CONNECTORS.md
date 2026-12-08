@@ -144,7 +144,9 @@ Source wallet ids (`zeus-ln`, …) stay separate from settlement ids. The member
 3. Keep the Cashu API desk-only.
 4. Let the core / digital-banking vendor show the rail balance in the existing member app. Do not embed the wallet.
 
-Until then, shipped profiles refuse `zeus-ln` as an unknown connector. The ecosystem directory may list ZEUS; a listing is not an allowlist entry.
+**Lab sidecar today:** profile [`credit-union-mint-byow.toml`](profiles/credit-union-mint-byow.toml) lists `zeus-ln` for regtest/signet `mint-lab` scenarios. `mint-lab` records `mint.byow_inbound` evidence (`source`, mint quote id, BOLT11 payment hash) via a Service actor; the fake Lightning backend still pays the invoice. Shipped [`credit-union-mint.toml`](profiles/credit-union-mint.toml) and the other production profiles **do not** list `zeus-ln`.
+
+Until a production sidecar ships on a deployed profile, operators should treat `zeus-ln` as unknown on shipped allowlists. The ecosystem directory may list ZEUS; a listing is not an allowlist entry.
 
 ## Future vaults
 

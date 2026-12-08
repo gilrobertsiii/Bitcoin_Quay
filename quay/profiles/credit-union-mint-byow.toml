@@ -1,0 +1,53 @@
+# Lab profile: enclosed mint plus bring-your-own inbound (`zeus-ln`).
+# Regtest and signet only. Shipped credit-union-mint.toml is unchanged.
+name = "credit-union-mint-byow"
+mask_member_data = true
+require_vendor_decision_id = true
+allowed_kinds = [
+    "integration",
+    "vault_rebalance",
+    "till_sweep",
+    "keyset_rotation",
+    "issuance_halt",
+    "issuance_resume",
+    "threshold_release",
+]
+connectors = [
+    "core-query",
+    "sanctions-vendor",
+    "processor-decision",
+    "cdk-mint",
+    "ldk-lightning",
+    "bdk-onchain",
+    "bitvault-vault",
+    "descriptor-vault",
+    "zeus-ln",
+]
+destinations = ["till-onchain", "vault-reserve"]
+units = ["sat"]
+alpha_features = []
+attestation = false
+
+[[thresholds]]
+unit = "sat"
+amount_minor = 5_000_000
+
+[[crosswalk]]
+control = "dual-control"
+criteria = "A second person decides every treasury intent. The maker cannot decide it. Only Compliance decides a threshold release."
+
+[[crosswalk]]
+control = "evidence-log"
+criteria = "Every create, decision, outcome, and auditor observation appends a hash-chained event. The first event chains from a hash of the profile's allowlists."
+
+[[crosswalk]]
+control = "named-destinations"
+criteria = "Vault rebalances and till sweeps name a destination from the profile. A raw address or invoice is refused."
+
+[[crosswalk]]
+control = "issuance-halt"
+criteria = "The auditor halts issuance when notes outstanding exceed backing. Only an approved issuance-resume intent reopens it."
+
+[[crosswalk]]
+control = "keyset-rotation"
+criteria = "The mint rotates a keyset only when an approved keyset-rotation intent names it."
