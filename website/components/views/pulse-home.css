@@ -46,7 +46,7 @@ body:has(.pulse-home){background:#171022}
 .pulse-home .pulse-lede{max-width:46ch;font-size:clamp(17px,1.65vw,22px)}
 .pulse-signal{display:inline-flex;align-items:baseline;gap:9px}
 .pulse-signal::before{content:"";width:7px;height:7px;border-radius:50%;background:#b5ff24;flex:0 0 7px;align-self:center;box-shadow:0 0 12px #b5ff2470}
-.pulse-orbit{position:absolute;right:clamp(18px,4vw,58px);top:50%;transform:translateY(-50%);width:min(60%,790px);aspect-ratio:750/503;background:url('/pulse/BQ-Hero-Orbits.svg') center/contain no-repeat;pointer-events:none}
+.pulse-orbit{position:absolute;right:clamp(18px,4vw,58px);top:50%;transform:translateY(-50%);width:min(60%,790px);aspect-ratio:750/503;pointer-events:none}
 .pulse-foundation{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:18px 0 25px;border-top:1px solid #674f80;color:#e2d5ee;font:clamp(10px,1vw,13px)/1.4 var(--font-display);letter-spacing:.06em;text-transform:uppercase}
 .pulse-pair{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,6vw,90px);align-items:center}
 .pulse-workflow{background:linear-gradient(125deg,#b5ff24 3%,#beff45 55%,#c6fa63 100%);color:#171022}
@@ -97,3 +97,15 @@ body:has(.pulse-home){background:#171022}
  .pulse-home .section{padding-block:52px}
 }
 @media(max-width:350px){.pulse-home h1{font-size:42px}.shell:has(.pulse-home) .bar nav a{font-size:.84rem}.pulse-home .action{font-size:14px}}
+
+/* Motion is opt-in to the browser's no-preference mode. */
+.pulse-orbit-toggle {
+  position:absolute;right:0;bottom:0;display:grid;place-items:center;
+  width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #8b72a2;
+  background:#251837;color:#e2d5ee;cursor:pointer;pointer-events:auto;
+}
+.pulse-orbit-toggle[hidden],.pulse-orbit-play,.pulse-orbit-toggle[aria-pressed="true"] .pulse-orbit-pause{display:none}
+.pulse-orbit-toggle[aria-pressed="true"] .pulse-orbit-play{display:block}
+.pulse-orbit-art{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion: reduce) {.pulse-orbit-toggle{display:none}}
+@media(max-width:680px){.pulse-orbit{position:relative;right:auto;top:auto}}
