@@ -410,13 +410,7 @@ backend = "fake"
         let (quote, invoice) = self.lightning.receive_lightning(operation, amount).await?;
         if let Some(source) = source_wallet {
             let payment_hash = byow::bolt11_payment_hash(&invoice)?;
-            self.record_byow_inbound(
-                operation,
-                source,
-                &quote,
-                &payment_hash,
-                last_hop_pubkey,
-            )?;
+            self.record_byow_inbound(operation, source, &quote, &payment_hash, last_hop_pubkey)?;
         }
         self.lightning
             .wait_paid(&quote, Duration::from_secs(15))

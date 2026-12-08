@@ -15,12 +15,8 @@ pub const ALPHA_PQSB: &str = "pqsb";
 pub const ALPHA_LIQUID: &str = "liquid";
 /// Ark read-only beachhead. VTXOs are not `sat`.
 pub const ALPHA_ARK: &str = "ark";
-pub const KNOWN_ALPHA_FEATURES: &[&str] = &[
-    ALPHA_STABLE_CHANNELS,
-    ALPHA_PQSB,
-    ALPHA_LIQUID,
-    ALPHA_ARK,
-];
+pub const KNOWN_ALPHA_FEATURES: &[&str] =
+    &[ALPHA_STABLE_CHANNELS, ALPHA_PQSB, ALPHA_LIQUID, ALPHA_ARK];
 /// Reserved for the Stable Channels door until a dollar rail is activated.
 pub const UNIT_USD: &str = "usd";
 pub const UNIT_LBTC: &str = "lbtc";
