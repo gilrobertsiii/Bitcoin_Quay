@@ -11,9 +11,20 @@ pub const ALPHA_STABLE_CHANNELS: &str = "stable-channels";
 /// Espresso PQSB vault lane. SegWit one-time locks only; spends stay refused
 /// until a later activation.
 pub const ALPHA_PQSB: &str = "pqsb";
-pub const KNOWN_ALPHA_FEATURES: &[&str] = &[ALPHA_STABLE_CHANNELS, ALPHA_PQSB];
+/// Liquid read-only beachhead. L-BTC is not `sat`.
+pub const ALPHA_LIQUID: &str = "liquid";
+/// Ark read-only beachhead. VTXOs are not `sat`.
+pub const ALPHA_ARK: &str = "ark";
+pub const KNOWN_ALPHA_FEATURES: &[&str] = &[
+    ALPHA_STABLE_CHANNELS,
+    ALPHA_PQSB,
+    ALPHA_LIQUID,
+    ALPHA_ARK,
+];
 /// Reserved for the Stable Channels door until a dollar rail is activated.
 pub const UNIT_USD: &str = "usd";
+pub const UNIT_LBTC: &str = "lbtc";
+pub const UNIT_VTXO: &str = "vtxo";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CrosswalkEntry {
@@ -133,6 +144,26 @@ impl Profile {
             {
                 return Err(QuayError::Profile(format!(
                     "unit `{UNIT_USD}` is reserved for the `{ALPHA_STABLE_CHANNELS}` alpha feature"
+                )));
+            }
+            if unit == UNIT_LBTC
+                && !file
+                    .alpha_features
+                    .iter()
+                    .any(|feature| feature == ALPHA_LIQUID)
+            {
+                return Err(QuayError::Profile(format!(
+                    "unit `{UNIT_LBTC}` is reserved for the `{ALPHA_LIQUID}` alpha feature"
+                )));
+            }
+            if unit == UNIT_VTXO
+                && !file
+                    .alpha_features
+                    .iter()
+                    .any(|feature| feature == ALPHA_ARK)
+            {
+                return Err(QuayError::Profile(format!(
+                    "unit `{UNIT_VTXO}` is reserved for the `{ALPHA_ARK}` alpha feature"
                 )));
             }
         }
