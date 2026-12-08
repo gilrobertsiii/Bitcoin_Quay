@@ -209,13 +209,17 @@ mod tests {
 
     #[test]
     fn nwc_vendor_id_must_not_carry_connection_secrets() {
-        assert!(validate_byow_integration_request(
-            NWC_LIGHTNING,
-            Some("nostr+walletconnect://relay?secret=abc")
-        )
-        .is_err());
+        assert!(
+            validate_byow_integration_request(
+                NWC_LIGHTNING,
+                Some("nostr+walletconnect://relay?secret=abc")
+            )
+            .is_err()
+        );
         assert!(validate_byow_integration_request(NWC_LIGHTNING, Some("vd-ok")).is_ok());
-        assert!(validate_byow_integration_request(ZEUS_LN, Some("nostr+walletconnect://x")).is_ok());
+        assert!(
+            validate_byow_integration_request(ZEUS_LN, Some("nostr+walletconnect://x")).is_ok()
+        );
     }
 
     #[test]
