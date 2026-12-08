@@ -1,5 +1,5 @@
-use mint_core::chain::{inbound_credit_from_tx, InboundOnchainCredit};
 use inbound_settlement::UtxoVetoGate;
+use mint_core::chain::{InboundOnchainCredit, inbound_credit_from_tx};
 
 #[test]
 fn refused_secret_strings_are_not_ingested() {
@@ -11,11 +11,7 @@ fn refused_secret_strings_are_not_ingested() {
         "brainwallet passphrase",
     ] {
         assert!(
-            quay::validate_byow_integration_request(
-                quay::SEEDSIGNER,
-                Some(secret),
-            )
-            .is_ok(),
+            quay::validate_byow_integration_request(quay::SEEDSIGNER, Some(secret),).is_ok(),
             "secrets belong in refusal tests at integration boundary, not ledger store"
         );
     }
@@ -28,13 +24,12 @@ fn onchain_credit_requires_sanctions_vendor_id() {
         received_outpoint: bitcoin::OutPoint::null(),
         paying_vins: vec![bitcoin::OutPoint::null()],
     };
-    assert!(gate
-        .allow_credit(&credit.paying_vins, None)
-        .is_err());
-    assert!(gate
-        .allow_credit(&credit.paying_vins, Some("vd-onchain-1"))
-        .expect("screened")
-        .allowed);
+    assert!(gate.allow_credit(&credit.paying_vins, None).is_err());
+    assert!(
+        gate.allow_credit(&credit.paying_vins, Some("vd-onchain-1"))
+            .expect("screened")
+            .allowed
+    );
     let tx = bitcoin::Transaction {
         version: bitcoin::transaction::Version(2),
         lock_time: bitcoin::absolute::LockTime::ZERO,

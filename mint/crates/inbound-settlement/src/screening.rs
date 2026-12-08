@@ -19,7 +19,10 @@ impl UtxoVetoGate {
         if paying_vins.is_empty() {
             return Err("no paying vins to screen".into());
         }
-        let Some(id) = vendor_decision_id.map(str::trim).filter(|id| !id.is_empty()) else {
+        let Some(id) = vendor_decision_id
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+        else {
             return Err("sanctions-vendor vendor_decision_id required before credit".into());
         };
         Ok(ScreeningDecision {

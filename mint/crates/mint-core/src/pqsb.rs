@@ -339,7 +339,7 @@ pub fn parse_address(request: &str, network: LabNetwork) -> Option<Address> {
 
 fn parse_script_hex(hex: &str) -> Result<ScriptBuf, PqsbError> {
     let hex = hex.trim();
-    if hex.is_empty() || hex.len() % 2 != 0 {
+    if hex.is_empty() || !hex.len().is_multiple_of(2) {
         return Err(PqsbError::Invalid(format!(
             "script_pubkey `{hex}` is not even-length hex"
         )));
@@ -506,8 +506,15 @@ mod tests {
         let till = ScriptBuf::new_p2wsh(&bitcoin::WScriptHash::from_byte_array([0xaa; 32]));
         let change = inventory.locks[1].script().expect("change");
         let tx = spend(&funded, vec![(till.clone(), 80_000), (change, 19_000)]);
-        let checked =
-            check_pqsb_spend(&tx, &inventory, &[funded.clone()], 80_000, &till, 5_000).expect("ok");
+        let checked = check_pqsb_spend(
+            &tx,
+            &inventory,
+            std::slice::from_ref(&funded),
+            80_000,
+            &till,
+            5_000,
+        )
+        .expect("ok");
         assert_eq!(checked.spent_lock, 0);
         assert_eq!(checked.change_lock, Some(1));
         assert_eq!(checked.fee, 1_000);
@@ -525,8 +532,15 @@ mod tests {
                 (inventory.locks[0].script().expect("same"), 19_000),
             ],
         );
-        let err = check_pqsb_spend(&reuse, &inventory, &[funded.clone()], 80_000, &till, 5_000)
-            .expect_err("reuse");
+        let err = check_pqsb_spend(
+            &reuse,
+            &inventory,
+            std::slice::from_ref(&funded),
+            80_000,
+            &till,
+            5_000,
+        )
+        .expect_err("reuse");
         assert!(err.to_string().contains("one-time"), "{err}");
 
         let stranger = ScriptBuf::new_p2wsh(&bitcoin::WScriptHash::from_byte_array([0xee; 32]));

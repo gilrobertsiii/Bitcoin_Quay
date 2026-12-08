@@ -85,7 +85,10 @@ struct CallbackQuery {
     amount: u64,
 }
 
-async fn lud06(state: GatewayState, username: String) -> Result<Json<serde_json::Value>, GatewayError> {
+async fn lud06(
+    state: GatewayState,
+    username: String,
+) -> Result<Json<serde_json::Value>, GatewayError> {
     let binding = state
         .callbacks
         .read()
@@ -151,7 +154,10 @@ enum GatewayError {
 impl IntoResponse for GatewayError {
     fn into_response(self) -> Response {
         let (status, reason) = match self {
-            GatewayError::StaticLocator => (StatusCode::NOT_FOUND, "static lnurl without operation binding"),
+            GatewayError::StaticLocator => (
+                StatusCode::NOT_FOUND,
+                "static lnurl without operation binding",
+            ),
             GatewayError::UnknownNonce => (StatusCode::NOT_FOUND, "unknown callback nonce"),
             GatewayError::AmountMismatch => (StatusCode::BAD_REQUEST, "amount mismatch"),
         };

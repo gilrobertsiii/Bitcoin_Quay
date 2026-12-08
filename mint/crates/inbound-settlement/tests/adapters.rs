@@ -1,6 +1,6 @@
 use bitcoin::{OutPoint, TxIn, TxOut, Witness};
 use inbound_settlement::{
-    BtcpayAdapter, ChannelGate, ChannelFundingDecision, ClnAdapter, LndAdapter, UtxoVetoGate,
+    BtcpayAdapter, ChannelFundingDecision, ChannelGate, ClnAdapter, LndAdapter, UtxoVetoGate,
     paying_input_outpoints,
 };
 
@@ -25,9 +25,11 @@ fn btcpay_greenfield_requires_order_id_and_full_amount() {
         "metadata": { "orderId": "op-88" },
         "status": "PaidPartial"
     }"#;
-    assert!(adapter
-        .invoice_from_greenfield("op-88", 5_000, partial)
-        .is_err());
+    assert!(
+        adapter
+            .invoice_from_greenfield("op-88", 5_000, partial)
+            .is_err()
+    );
 }
 
 #[test]
@@ -68,10 +70,11 @@ fn paying_vins_and_utxo_veto_require_vendor_id() {
     assert_eq!(vins.len(), 1);
     let gate = UtxoVetoGate;
     assert!(gate.allow_credit(&vins, None).is_err());
-    assert!(gate
-        .allow_credit(&vins, Some("vd-sanctions-1"))
-        .expect("ok")
-        .allowed);
+    assert!(
+        gate.allow_credit(&vins, Some("vd-sanctions-1"))
+            .expect("ok")
+            .allowed
+    );
 }
 
 #[test]

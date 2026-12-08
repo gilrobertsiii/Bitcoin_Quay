@@ -242,11 +242,7 @@ pub fn inbound_credit_from_tx(tx: &Transaction, received_vout: u32) -> InboundOn
             txid: tx.compute_txid(),
             vout: received_vout,
         },
-        paying_vins: tx
-            .input
-            .iter()
-            .map(|input| input.previous_output)
-            .collect(),
+        paying_vins: tx.input.iter().map(|input| input.previous_output).collect(),
     }
 }
 

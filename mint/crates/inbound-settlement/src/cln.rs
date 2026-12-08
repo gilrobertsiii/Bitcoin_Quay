@@ -16,8 +16,8 @@ impl ClnAdapter {
         operation_id: &str,
         response: &str,
     ) -> Result<Bolt11Invoice, SettlementError> {
-        let parsed: ClnInvoice =
-            serde_json::from_str(response).map_err(|err| SettlementError::Invalid(err.to_string()))?;
+        let parsed: ClnInvoice = serde_json::from_str(response)
+            .map_err(|err| SettlementError::Invalid(err.to_string()))?;
         if parsed.label != operation_id {
             return Err(SettlementError::Invalid(
                 "CLN invoice label must equal operation id".into(),

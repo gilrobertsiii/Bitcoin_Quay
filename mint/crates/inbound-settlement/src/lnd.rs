@@ -13,11 +13,11 @@ pub struct LndAdapter;
 impl LndAdapter {
     pub fn from_add_invoice(
         operation_id: &str,
-        amount_sat: u64,
+        _amount_sat: u64,
         response: &str,
     ) -> Result<Bolt11Invoice, SettlementError> {
-        let parsed: LndInvoice =
-            serde_json::from_str(response).map_err(|err| SettlementError::Invalid(err.to_string()))?;
+        let parsed: LndInvoice = serde_json::from_str(response)
+            .map_err(|err| SettlementError::Invalid(err.to_string()))?;
         if parsed.payment_request.is_empty() {
             return Err(SettlementError::Invalid("missing payment_request".into()));
         }

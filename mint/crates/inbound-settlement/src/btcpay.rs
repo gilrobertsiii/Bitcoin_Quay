@@ -68,7 +68,7 @@ impl BtcpayAdapter {
 impl InboundSettlement for BtcpayAdapter {
     fn create_invoice(
         &self,
-        operation_id: &str,
+        _operation_id: &str,
         _amount_sat: u64,
     ) -> Result<Bolt11Invoice, SettlementError> {
         Err(SettlementError::Invalid(format!(

@@ -4,7 +4,9 @@ use quay::LNURL_GATEWAY;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn lnurl_callback_returns_bound_invoice() {
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind");
     let addr = listener.local_addr().expect("addr");
     let base = format!("http://{addr}");
     let gateway = LnurlGateway::new(&base);
@@ -67,7 +69,9 @@ async fn lnurl_callback_returns_bound_invoice() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn static_lnurl_without_binding_is_refused() {
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind");
     let addr = listener.local_addr().expect("addr");
     let gateway = LnurlGateway::new(format!("http://{addr}"));
     let unbound = gateway.lud06_url("unbound-user");
@@ -77,11 +81,7 @@ async fn static_lnurl_without_binding_is_refused() {
             .expect("serve");
     });
     let client = reqwest::Client::new();
-    let response = client
-        .get(unbound)
-        .send()
-        .await
-        .expect("send");
+    let response = client.get(unbound).send().await.expect("send");
     assert_eq!(response.status(), 404);
     server.abort();
 }

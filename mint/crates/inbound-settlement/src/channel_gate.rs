@@ -3,7 +3,9 @@ use bitcoin::OutPoint;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChannelFundingDecision {
     Accept,
-    Reject { reason: String },
+    Reject {
+        reason: String,
+    },
     ForceClose {
         vendor_decision_id: String,
         paying_vins: Vec<OutPoint>,
