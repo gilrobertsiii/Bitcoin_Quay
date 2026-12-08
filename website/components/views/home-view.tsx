@@ -1,3 +1,4 @@
+import { HeroOrbit } from "./hero-orbit";
 import Link from "next/link";
 import "./pulse-home.css";
 
@@ -38,7 +39,15 @@ export function HomeView({ locale }: HomeViewProps) {
                 <Link href="#how-it-works" className="action action-secondary">See how it works</Link>
               </div>
             </div>
-            <div className="pulse-orbit" aria-hidden="true" />
+            <div className="pulse-orbit">
+              <HeroOrbit />
+              <button type="button" className="pulse-orbit-toggle" aria-pressed="false" aria-label="Pause orbit animation" hidden>
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <path className="pulse-orbit-pause" d="M7 5v10m6-10v10" />
+                  <path className="pulse-orbit-play" d="m7 5 8 5-8 5Z" />
+                </svg>
+              </button>
+            </div>
           </div>
           <div className="container"><div className="pulse-foundation">
             <span>Built on the open-source BLVM node</span><span>Control you can show.</span>
