@@ -8,7 +8,10 @@ use crate::error::QuayError;
 use crate::types::{ActionKind, Threshold};
 
 pub const ALPHA_STABLE_CHANNELS: &str = "stable-channels";
-pub const KNOWN_ALPHA_FEATURES: &[&str] = &[ALPHA_STABLE_CHANNELS];
+/// Espresso PQSB vault lane. SegWit one-time locks only; spends stay refused
+/// until a later activation.
+pub const ALPHA_PQSB: &str = "pqsb";
+pub const KNOWN_ALPHA_FEATURES: &[&str] = &[ALPHA_STABLE_CHANNELS, ALPHA_PQSB];
 /// Reserved for the Stable Channels door until a dollar rail is activated.
 pub const UNIT_USD: &str = "usd";
 

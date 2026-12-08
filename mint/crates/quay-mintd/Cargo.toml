@@ -21,6 +21,9 @@ bdk = ["dep:cdk-bdk"]
 # Compiles the Stable Channels door scaffold. It stays inactive: the door
 # refuses every call even when all three alpha locks are set.
 alpha-stable-channels = []
+# Compiles the PQSB vault lane. Spends stay refused even when all three
+# alpha locks are set.
+alpha-pqsb = []
 
 [dependencies]
 quay.workspace = true

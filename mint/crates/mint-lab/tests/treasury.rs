@@ -230,3 +230,279 @@ async fn auditor_reconciles_and_halts_when_notes_exceed_backing() {
     assert!(text.contains("Control design only"));
     assert!(!text.contains("m-0100"), "the export carries no member ids");
 }
+
+#[test]
+fn till_sweep_to_pqsb_must_pay_the_next_unused_lock() {
+    use mint_core::tokens::hash_token;
+    use mint_core::{
+        DEFAULT_LEVEL, LabNetwork, LedgerStore, MintdConfig, lock_from_hash, pays_pqsb,
+    };
+    use quay::{ActionKind, Decision, GovernedRequest, Ledger, Profile, Role, VAULT_PQSB, actor};
+    use quay_mintd::gatekeeper::METHOD_ONCHAIN;
+    use quay_mintd::store::{
+        Binding, BindingDirection, BindingState, EnclosureStore, OutgoingSlot,
+    };
+    use quay_mintd::{Gatekeeper, Refusal};
+    use std::collections::HashSet;
+    use std::sync::Arc;
+
+    let net = LabNetwork::Regtest;
+    let first = lock_from_hash([0x11; 32], DEFAULT_LEVEL, net).expect("first");
+    let second = lock_from_hash([0x22; 32], DEFAULT_LEVEL, net).expect("second");
+    let index = mint_core::PqsbLockIndex {
+        layout: mint_core::PqsbLayout::SegwitP2wshPins,
+        level: DEFAULT_LEVEL,
+        locks: vec![first.clone(), second.clone()],
+    };
+    index.validate(net).expect("index");
+
+    let mut spent = HashSet::new();
+    assert!(pays_pqsb(&index, &spent, &first.address, net));
+    assert!(!pays_pqsb(&index, &spent, &second.address, net));
+    assert!(!pays_pqsb(
+        &index,
+        &spent,
+        "bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080",
+        net
+    ));
+
+    spent.insert(first.script().expect("script"));
+    assert!(!pays_pqsb(&index, &spent, &first.address, net));
+    assert!(pays_pqsb(&index, &spent, &second.address, net));
+
+    let dir = std::env::temp_dir().join(format!(
+        "quay-pqsb-sweep-{}",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("clock")
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(&dir).expect("dir");
+    let locks_path = dir.join("locks.json");
+    std::fs::write(&locks_path, serde_json::to_string(&index).expect("json")).expect("write index");
+
+    let desk_hash = hash_token("treasury");
+    let config = MintdConfig::from_toml_str(&format!(
+        r#"
+network = "regtest"
+
+[node]
+rpc_url = "http://127.0.0.1:18443"
+auth = {{ kind = "cookie", path = "unused" }}
+
+[quay]
+ledger = "{ledger}"
+service_id = "quay-mintd"
+
+[enclosure]
+listen = "127.0.0.1:8085"
+admin_listen = "127.0.0.1:8086"
+admin_token_sha256 = "{hash}"
+auditor_token_sha256 = "{hash}"
+
+[[desks]]
+name = "treasury"
+token_sha256 = "{desk}"
+treasury = true
+
+[mint]
+data_dir = "{data}"
+units = ["sat"]
+
+[signatory]
+mode = "embedded"
+mnemonic_file = "secrets/mint.mnemonic"
+
+[lightning]
+backend = "fake"
+
+[onchain]
+backend = "fake"
+
+[alpha]
+pqsb = true
+
+[destinations.till-onchain]
+role = "till"
+
+[destinations.vault-pqsb]
+role = "vault"
+kind = "pqsb"
+lock_index = "{locks}"
+"#,
+        ledger = dir.join("ledger.json").display(),
+        hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        desk = desk_hash,
+        data = dir.join("mint").display(),
+        locks = locks_path.display(),
+    ))
+    .expect("config");
+
+    let profile = Profile::from_toml_str(
+        r#"
+name = "lab-pqsb-sweep"
+mask_member_data = true
+require_vendor_decision_id = false
+allowed_kinds = ["till_sweep"]
+connectors = ["bdk-onchain", "pqsb-vault"]
+destinations = ["till-onchain", "vault-pqsb"]
+units = ["sat"]
+alpha_features = ["pqsb"]
+"#,
+    )
+    .expect("profile");
+    let store = LedgerStore::open(dir.join("ledger.json"), "test");
+    store
+        .create_if_missing(&Ledger::from_profile(profile))
+        .expect("ledger");
+
+    let first_intent = store
+        .update_as(|ledger| {
+            let id = ledger.create_governed_intent(
+                &actor("maker-1", Role::Maker),
+                GovernedRequest::movement(
+                    ActionKind::TillSweep,
+                    "bdk-onchain",
+                    VAULT_PQSB,
+                    "sat",
+                    500,
+                    "t-sweep-1",
+                ),
+                "2026-12-07T12:00:00Z",
+            )?;
+            ledger.decide(
+                &actor("checker-1", Role::Checker),
+                &id,
+                Decision::Approve,
+                "2026-12-07T12:01:00Z",
+            )?;
+            Ok(id)
+        })
+        .expect("approve first");
+    let second_intent = store
+        .update_as(|ledger| {
+            let id = ledger.create_governed_intent(
+                &actor("maker-1", Role::Maker),
+                GovernedRequest::movement(
+                    ActionKind::TillSweep,
+                    "bdk-onchain",
+                    VAULT_PQSB,
+                    "sat",
+                    500,
+                    "t-sweep-2",
+                ),
+                "2026-12-07T12:02:00Z",
+            )?;
+            ledger.decide(
+                &actor("checker-1", Role::Checker),
+                &id,
+                Decision::Approve,
+                "2026-12-07T12:03:00Z",
+            )?;
+            Ok(id)
+        })
+        .expect("approve second");
+
+    let enclosure = Arc::new(EnclosureStore::in_memory().expect("store"));
+    for intent in [&first_intent, &second_intent] {
+        enclosure
+            .open_slot(&OutgoingSlot {
+                intent_id: intent.clone(),
+                connector: "bdk-onchain".into(),
+                destination: VAULT_PQSB.into(),
+                unit: "sat".into(),
+                amount: 500,
+                state: "open".into(),
+                created_at: 1,
+            })
+            .expect("slot");
+    }
+
+    let gate = Gatekeeper::new(Arc::new(config), store, enclosure.clone());
+    let desk = mint_core::config::DeskConfig {
+        name: "treasury".parse().expect("desk"),
+        token_sha256: desk_hash,
+        treasury: true,
+    };
+    let op1: mint_core::OperationId = first_intent.parse().expect("op");
+    let op2: mint_core::OperationId = second_intent.parse().expect("op");
+
+    gate.admit_melt_quote(
+        &desk,
+        &op1,
+        METHOD_ONCHAIN,
+        "sat",
+        &first.address,
+        Some(500),
+    )
+    .expect("next unused lock");
+    let skipped = gate
+        .admit_melt_quote(
+            &desk,
+            &op1,
+            METHOD_ONCHAIN,
+            "sat",
+            &second.address,
+            Some(500),
+        )
+        .expect_err("not the next unused");
+    assert!(
+        matches!(skipped, Refusal::WrongDestination { .. }),
+        "{skipped:?}"
+    );
+    let raw = gate
+        .admit_melt_quote(
+            &desk,
+            &op1,
+            METHOD_ONCHAIN,
+            "sat",
+            "bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080",
+            Some(500),
+        )
+        .expect_err("raw address");
+    assert!(matches!(raw, Refusal::WrongDestination { .. }), "{raw:?}");
+
+    enclosure
+        .insert_binding(&Binding {
+            quote_id: "q-pqsb-1".into(),
+            operation_id: first_intent.clone(),
+            desk: "treasury".into(),
+            unit: "sat".into(),
+            direction: BindingDirection::Out,
+            method: METHOD_ONCHAIN.into(),
+            amount: Some(500),
+            request: first.address.clone(),
+            release_intent: None,
+            movement_intent: Some(first_intent.clone()),
+            state: BindingState::Open,
+            settled_amount: 0,
+            inputs_amount: 0,
+            created_at: 1,
+            updated_at: 1,
+        })
+        .expect("bind first lock");
+
+    let reuse = gate
+        .admit_melt_quote(
+            &desk,
+            &op2,
+            METHOD_ONCHAIN,
+            "sat",
+            &first.address,
+            Some(500),
+        )
+        .expect_err("reuse");
+    assert!(
+        matches!(reuse, Refusal::WrongDestination { .. }),
+        "{reuse:?}"
+    );
+    gate.admit_melt_quote(
+        &desk,
+        &op2,
+        METHOD_ONCHAIN,
+        "sat",
+        &second.address,
+        Some(500),
+    )
+    .expect("fresh lock");
+}

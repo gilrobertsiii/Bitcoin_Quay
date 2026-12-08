@@ -78,6 +78,18 @@ The `descriptor` policy takes any public miniscript descriptor, such as a Liana 
 
 The gate holds the co-signed spend until its lock time passes, then broadcasts it and records the txid. Cancelling during the delay drops the spend.
 
+### PQSB vault (alpha, inactive)
+
+`pqsb-vault` is a reserved third vault connector for Espresso PQSB one-time P2WSH locks. It is not on shipped profiles. It is not a member wallet, not Lightning, and not PQSB-legacy.
+
+The `alpha-pqsb` feature compiles `pqsb-gate`. Activation needs three locks:
+
+1. the compile feature
+2. `[alpha] pqsb = true`
+3. `alpha_features = ["pqsb"]` in the Quay profile
+
+If either the config or the profile asks for the feature without all three, startup fails and names the missing lock. With all three set, the lane is armed but every spend still refuses. The mint watches a **public** lock index (scriptPubKeys only). Change, when activated, must go to a fresh unused lock. Secrets stay in `mint/` on regtest. Do not list `pqsb-vault` on shipped profiles until a script audit, encrypted lock files, and a recovery path an examiner can test — or until Espresso's Bunker Mode can sit in front of vault-gate.
+
 ### Stable Channels (alpha, inactive)
 
 The `alpha-stable-channels` feature compiles a Stable Channels door. Activation needs three locks:
@@ -94,6 +106,8 @@ If either the config or the profile asks for the feature without all three, star
 sudo apt-get install -y protobuf-compiler   # CDK's signatory crate runs prost-build
 cargo test --manifest-path mint/Cargo.toml --workspace
 cargo test --manifest-path mint/Cargo.toml -p quay-mintd --features alpha-stable-channels
+cargo test --manifest-path mint/Cargo.toml -p quay-mintd --features alpha-pqsb
+cargo test --manifest-path mint/Cargo.toml -p mint-vault --features alpha-pqsb
 ```
 
 The default tests use CDK's fake backends, the HTTP enclosure on loopback, and an in-memory regtest chain. They cover:

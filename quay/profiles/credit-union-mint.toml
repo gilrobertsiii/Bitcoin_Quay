@@ -27,6 +27,11 @@ connectors = [
 # credit union member app shows only the core rail balance. Do not list
 # `zeus-ln` until a sidecar exists. See CONNECTORS.md.
 #
+# `pqsb-vault` is a reserved future vault (Espresso PQSB, SegWit one-time
+# locks). It is not a member wallet. Do not list it, and do not add
+# `vault-pqsb`, until the BLVM spike, lock inventory, and spend sidecar
+# are activated. See CONNECTORS.md.
+#
 # Mempool overlay (see MEMPOOL.md / CONNECTORS.md). Do not list these until
 # a sidecar exists.
 # - `mempool-space` is the shared intelligence mempool. It is not this mint's
@@ -40,7 +45,7 @@ connectors = [
 # address it controls; an intent can never carry a raw address or invoice.
 destinations = ["till-onchain", "vault-reserve"]
 units = ["sat"]
-# Known set: ["stable-channels"]. Unknown names are rejected at load.
+# Known set: ["stable-channels", "pqsb"]. Unknown names are rejected at load.
 alpha_features = []
 attestation = false
 
@@ -68,3 +73,11 @@ criteria = "The auditor halts issuance when notes outstanding exceed backing. On
 [[crosswalk]]
 control = "keyset-rotation"
 criteria = "The mint rotates a keyset only when an approved keyset-rotation intent names it."
+
+# Draft examiner criteria (not enabled; pqsb-vault and vault-pqsb are not on
+# this profile). PQSB locks are one-time; there is no B-SSL fallback; this is
+# not a quantum attestation. Do not uncomment until Phase 5 hold conditions
+# in mint/README.md are met.
+# [[crosswalk]]
+# control = "pqsb-one-time-locks"
+# criteria = "PQSB locks are one-time; there is no B-SSL fallback; this is not a quantum attestation."

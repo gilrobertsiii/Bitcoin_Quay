@@ -22,6 +22,7 @@ use crate::gatekeeper::Gatekeeper;
 use crate::store::{BindingDirection, BindingState, EnclosureStore, Halt};
 
 pub const STABLE_CHANNELS: &str = quay::ALPHA_STABLE_CHANNELS;
+pub const PQSB: &str = quay::ALPHA_PQSB;
 
 /// The running enclosed mint: CDK, the enclosure store, the gatekeeper, and
 /// the doors, wired to one Quay ledger.
@@ -33,6 +34,7 @@ pub struct EnclosedMint {
     pub gate: Gatekeeper,
     pub doors: Vec<Arc<JournalDoor>>,
     pub alpha: AlphaStatus,
+    pub alpha_pqsb: AlphaStatus,
     /// Present only when the feature is compiled in and all three locks are
     /// set. It refuses every call in this release.
     #[cfg(feature = "alpha-stable-channels")]
@@ -73,6 +75,7 @@ pub struct DoorStatus {
 pub struct MintStatus {
     pub network: String,
     pub alpha_stable_channels: &'static str,
+    pub alpha_pqsb: &'static str,
     pub units: Vec<UnitStatus>,
     pub doors: Vec<DoorStatus>,
     pub open_operations: usize,
@@ -86,6 +89,24 @@ pub fn stable_channel_locks(config: &MintdConfig, profile_enabled: bool) -> Alph
         compiled: cfg!(feature = "alpha-stable-channels"),
         runtime: config.alpha.stable_channels,
         profile: profile_enabled,
+    }
+}
+
+/// Checks the three PQSB vault locks against this build, this config, and
+/// the loaded profile.
+pub fn pqsb_locks(config: &MintdConfig, profile_enabled: bool) -> AlphaLocks {
+    AlphaLocks {
+        feature: PQSB,
+        compiled: cfg!(feature = "alpha-pqsb"),
+        runtime: config.alpha.pqsb,
+        profile: profile_enabled,
+    }
+}
+
+fn alpha_label(status: AlphaStatus) -> &'static str {
+    match status {
+        AlphaStatus::Off => "off",
+        AlphaStatus::Armed => "armed (inactive)",
     }
 }
 
@@ -104,6 +125,10 @@ impl EnclosedMint {
         let profile = ledger.read()?;
         let alpha =
             stable_channel_locks(&config, profile.alpha_enabled(STABLE_CHANNELS)).check()?;
+        let alpha_pqsb = pqsb_locks(&config, profile.alpha_enabled(PQSB)).check()?;
+        if !config.pqsb_destination_names().is_empty() {
+            let _ = config.pqsb_vault_destinations()?;
+        }
         for unit in &config.mint.units {
             if !profile.units().contains(unit.as_str()) {
                 return Err(MintdError::Invalid(format!(
@@ -141,6 +166,7 @@ impl EnclosedMint {
             gate,
             doors,
             alpha,
+            alpha_pqsb,
             #[cfg(feature = "alpha-stable-channels")]
             stable_door,
             built,
@@ -156,11 +182,12 @@ impl EnclosedMint {
     ) -> Result<Vec<Arc<JournalDoor>>, MintdError> {
         let _ = built;
         let mut doors = Vec::new();
-        let vaults: Vec<DestinationName> = config
+        let mut vaults: Vec<DestinationName> = config
             .vault_destinations()
             .into_iter()
             .map(|(name, _, _)| name)
             .collect();
+        vaults.extend(config.pqsb_destination_names());
         for unit in config
             .mint
             .units
@@ -655,10 +682,8 @@ impl EnclosedMint {
         }
         Ok(MintStatus {
             network: self.config.network.to_string(),
-            alpha_stable_channels: match self.alpha {
-                AlphaStatus::Off => "off",
-                AlphaStatus::Armed => "armed (inactive)",
-            },
+            alpha_stable_channels: alpha_label(self.alpha),
+            alpha_pqsb: alpha_label(self.alpha_pqsb),
             units: self.unit_statuses_quick()?,
             doors,
             open_operations: self.store.bindings(Some(BindingState::Open))?.len(),

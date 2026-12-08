@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::error::QuayError;
+use crate::future::{connector_alpha_feature, destination_alpha_feature};
 use crate::mempool::{self, is_mempool_overlay_connector, is_mint_explorer_connector};
 use crate::mining::{self, is_mining_connector};
 use crate::profile::{MiningLimits, Profile};
@@ -175,6 +176,7 @@ impl Ledger {
                 if !self.connectors.contains(&connector) {
                     return Err(QuayError::UnknownConnector(connector));
                 }
+                require_alpha_for_connector(&self.alpha_features, &connector)?;
                 let vendor_decision_id = normalized(request.vendor_decision_id.as_deref());
                 if self.require_vendor_decision_id && vendor_decision_id.is_none() {
                     return Err(QuayError::MissingVendorDecisionId);
@@ -280,6 +282,7 @@ impl Ledger {
         if !self.connectors.contains(&connector) {
             return Err(QuayError::UnknownConnector(connector));
         }
+        require_alpha_for_connector(&self.alpha_features, &connector)?;
         let vendor_decision_id = normalized(request.vendor_decision_id.as_deref());
         if self.require_vendor_decision_id && vendor_decision_id.is_none() {
             return Err(QuayError::MissingVendorDecisionId);
@@ -305,10 +308,11 @@ impl Ledger {
         check_field(kind, "unit", needs_unit, unit.is_some())?;
         check_field(kind, "amount_minor", needs_amount, amount_minor.is_some())?;
         check_field(kind, "subject", needs_subject, subject.is_some())?;
-        if let Some(name) = destination.as_deref()
-            && !self.destinations.contains(name)
-        {
-            return Err(QuayError::UnknownDestination(name.to_string()));
+        if let Some(name) = destination.as_deref() {
+            if !self.destinations.contains(name) {
+                return Err(QuayError::UnknownDestination(name.to_string()));
+            }
+            require_alpha_for_destination(&self.alpha_features, name)?;
         }
         if let Some(name) = unit.as_deref()
             && !self.units.contains(name)
@@ -711,6 +715,30 @@ fn replay_event(replay: &mut Vec<Intent>, event: &EvidenceEvent) -> Result<(), S
             }
         }
         other => return Err(format!("has unknown kind `{other}`")),
+    }
+    Ok(())
+}
+
+fn require_alpha_for_connector(
+    alpha_features: &BTreeSet<String>,
+    connector: &str,
+) -> Result<(), QuayError> {
+    if let Some(feature) = connector_alpha_feature(connector)
+        && !alpha_features.contains(feature)
+    {
+        return Err(QuayError::AlphaFeatureDisabled(feature));
+    }
+    Ok(())
+}
+
+fn require_alpha_for_destination(
+    alpha_features: &BTreeSet<String>,
+    destination: &str,
+) -> Result<(), QuayError> {
+    if let Some(feature) = destination_alpha_feature(destination)
+        && !alpha_features.contains(feature)
+    {
+        return Err(QuayError::AlphaFeatureDisabled(feature));
     }
     Ok(())
 }

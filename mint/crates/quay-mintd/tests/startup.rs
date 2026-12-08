@@ -270,3 +270,132 @@ async fn all_three_locks_arm_the_door_but_it_stays_inactive() {
         "{refusal:?}"
     );
 }
+
+fn pqsb_profile(enabled: bool) -> Profile {
+    let features = if enabled { "[\"pqsb\"]" } else { "[]" };
+    Profile::from_toml_str(&format!(
+        r#"
+name = "startup-pqsb"
+mask_member_data = true
+require_vendor_decision_id = true
+allowed_kinds = ["issuance_halt"]
+connectors = ["cdk-mint"]
+units = ["sat"]
+alpha_features = {features}
+"#
+    ))
+    .expect("profile")
+}
+
+fn pqsb_config(dir: &Path, runtime: bool) -> Result<MintdConfig, mint_core::ConfigError> {
+    std::fs::write(
+        dir.join("mint.mnemonic"),
+        "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    )
+    .expect("mnemonic");
+    MintdConfig::from_toml_str(&format!(
+        r#"
+network = "regtest"
+
+[node]
+rpc_url = "http://127.0.0.1:18443"
+auth = {{ kind = "cookie", path = "unused" }}
+
+[quay]
+ledger = "{ledger}"
+service_id = "quay-mintd"
+
+[enclosure]
+listen = "127.0.0.1:0"
+admin_listen = "127.0.0.1:1"
+admin_token_sha256 = "{HASH}"
+auditor_token_sha256 = "{HASH}"
+
+[[desks]]
+name = "treasury"
+token_sha256 = "{desk}"
+treasury = true
+
+[mint]
+data_dir = "{data}"
+units = ["sat"]
+
+[signatory]
+mode = "embedded"
+mnemonic_file = "{mnemonic}"
+
+[lightning]
+backend = "fake"
+
+[alpha]
+pqsb = {runtime}
+"#,
+        ledger = dir.join("ledger.json").display(),
+        desk = hash_token("desk"),
+        data = dir.join("mint").display(),
+        mnemonic = dir.join("mint.mnemonic").display(),
+    ))
+}
+
+fn pqsb_ledger(dir: &Path, enabled: bool) {
+    LedgerStore::open(dir.join("ledger.json"), "test")
+        .create_if_missing(&Ledger::from_profile(pqsb_profile(enabled)))
+        .expect("ledger");
+}
+
+#[tokio::test]
+async fn pqsb_is_off_by_default() {
+    let dir = dir("pqsb-off");
+    pqsb_ledger(&dir, false);
+    let app = start(pqsb_config(&dir, false).expect("config"), regtest())
+        .await
+        .expect("start");
+    assert_eq!(app.alpha_pqsb, AlphaStatus::Off);
+    assert_eq!(app.status().await.expect("status").alpha_pqsb, "off");
+}
+
+#[tokio::test]
+async fn requesting_pqsb_names_the_missing_lock() {
+    let compiled = cfg!(feature = "alpha-pqsb");
+
+    let dir_a = dir("pqsb-profile-only");
+    pqsb_ledger(&dir_a, true);
+    let err = start(pqsb_config(&dir_a, false).expect("config"), regtest())
+        .await
+        .err()
+        .expect("profile asks, runtime off");
+    let expected = if compiled {
+        "the runtime [alpha] switch"
+    } else {
+        "the compile-time Cargo feature"
+    };
+    assert!(err.to_string().contains(expected), "{err}");
+
+    let dir_b = dir("pqsb-runtime-only");
+    pqsb_ledger(&dir_b, false);
+    let err = start(pqsb_config(&dir_b, true).expect("config"), regtest())
+        .await
+        .err()
+        .expect("runtime asks, profile off");
+    let expected = if compiled {
+        "the Quay profile's alpha_features entry"
+    } else {
+        "the compile-time Cargo feature"
+    };
+    assert!(err.to_string().contains(expected), "{err}");
+}
+
+#[cfg(feature = "alpha-pqsb")]
+#[tokio::test]
+async fn all_three_pqsb_locks_arm_the_lane_but_spends_stay_inactive() {
+    let dir = dir("pqsb-armed");
+    pqsb_ledger(&dir, true);
+    let app = start(pqsb_config(&dir, true).expect("config"), regtest())
+        .await
+        .expect("start");
+    assert_eq!(app.alpha_pqsb, AlphaStatus::Armed);
+    assert_eq!(
+        app.status().await.expect("status").alpha_pqsb,
+        "armed (inactive)"
+    );
+}

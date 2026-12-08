@@ -9,6 +9,7 @@ use crate::descriptors::WatchedDescriptor;
 use crate::error::ConfigError;
 use crate::names::{DeskName, DestinationName, Unit};
 use crate::network::LabNetwork;
+use crate::pqsb::PqsbLockIndex;
 use crate::tokens::is_token_hash;
 
 /// Configuration for `quay-mintd`. The vault gate and the auditor read the
@@ -157,8 +158,20 @@ pub enum DestinationRole {
     /// The mint's own on-chain receive side. Addresses come from on-chain
     /// mint quotes, one per vault rebalance.
     Till,
-    /// A vault. Addresses come from its public descriptor.
+    /// A vault. Addresses come from its public descriptor, or from a PQSB
+    /// public lock index when `kind = "pqsb"`.
     Vault,
+}
+
+/// How a vault destination names the scripts it watches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum VaultKind {
+    /// A public miniscript descriptor with a lookahead window.
+    #[default]
+    Descriptor,
+    /// A public PQSB lock index: one-time P2WSH scripts, no descriptor.
+    Pqsb,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -166,10 +179,16 @@ pub enum DestinationRole {
 pub struct DestinationConfig {
     pub role: DestinationRole,
     #[serde(default)]
+    pub kind: VaultKind,
+    #[serde(default)]
     pub descriptor: Option<String>,
     /// How many addresses of a ranged vault descriptor to accept and watch.
     #[serde(default = "default_lookahead")]
     pub lookahead: u32,
+    /// Path to a public PQSB lock index (scriptPubKeys only). Required when
+    /// `kind = "pqsb"`.
+    #[serde(default)]
+    pub lock_index: Option<PathBuf>,
 }
 
 fn default_lookahead() -> u32 {
@@ -185,6 +204,14 @@ pub struct AlphaConfig {
     pub stable_channels: bool,
     #[serde(default)]
     pub stable_channels_lsp: Option<String>,
+    /// Runtime lock for the PQSB vault lane. Spends stay refused even when
+    /// every lock is set.
+    #[serde(default)]
+    pub pqsb: bool,
+    /// Optional path to an external PQSB solver. The sidecar does not invoke
+    /// it until a later activation.
+    #[serde(default)]
+    pub pqsb_tool: Option<PathBuf>,
 }
 
 impl MintdConfig {
@@ -199,6 +226,7 @@ impl MintdConfig {
         let text = std::fs::read_to_string(path.as_ref())?;
         let mut config = Self::from_toml_str(&text)?;
         config.resolve_relative_paths(path.as_ref().parent().unwrap_or(Path::new(".")));
+        config.validate_pqsb_indexes()?;
         Ok(config)
     }
 
@@ -294,22 +322,59 @@ impl MintdConfig {
             match destination.role {
                 DestinationRole::Till => {
                     tills += 1;
-                    if destination.descriptor.is_some() {
+                    if destination.descriptor.is_some() || destination.lock_index.is_some() {
                         return Err(ConfigError::Invalid(format!(
-                            "till destination `{name}` takes no descriptor; its addresses come from mint quotes"
+                            "till destination `{name}` takes no descriptor or lock index; its addresses come from mint quotes"
+                        )));
+                    }
+                    if destination.kind != VaultKind::Descriptor {
+                        return Err(ConfigError::Invalid(format!(
+                            "till destination `{name}` cannot be kind = \"pqsb\""
                         )));
                     }
                 }
-                DestinationRole::Vault => {
-                    let text = destination.descriptor.as_deref().ok_or_else(|| {
-                        ConfigError::Invalid(format!(
-                            "vault destination `{name}` needs a descriptor"
-                        ))
-                    })?;
-                    WatchedDescriptor::parse(text, self.network).map_err(|err| {
-                        ConfigError::Invalid(format!("vault destination `{name}`: {err}"))
-                    })?;
-                }
+                DestinationRole::Vault => match destination.kind {
+                    VaultKind::Descriptor => {
+                        if destination.lock_index.is_some() {
+                            return Err(ConfigError::Invalid(format!(
+                                "vault destination `{name}` is a descriptor vault; it takes no lock index"
+                            )));
+                        }
+                        let text = destination.descriptor.as_deref().ok_or_else(|| {
+                            ConfigError::Invalid(format!(
+                                "vault destination `{name}` needs a descriptor"
+                            ))
+                        })?;
+                        WatchedDescriptor::parse(text, self.network).map_err(|err| {
+                            ConfigError::Invalid(format!("vault destination `{name}`: {err}"))
+                        })?;
+                    }
+                    VaultKind::Pqsb => {
+                        if destination.descriptor.is_some() {
+                            return Err(ConfigError::Invalid(format!(
+                                "pqsb destination `{name}` takes a public lock index, not a descriptor"
+                            )));
+                        }
+                        if !self.alpha.pqsb {
+                            return Err(ConfigError::Invalid(format!(
+                                "pqsb destination `{name}` needs the `[alpha] pqsb` runtime switch"
+                            )));
+                        }
+                        let path = destination.lock_index.as_ref().ok_or_else(|| {
+                            ConfigError::Invalid(format!(
+                                "pqsb destination `{name}` needs lock_index pointing at a public lock file"
+                            ))
+                        })?;
+                        if path.is_absolute() {
+                            let index = PqsbLockIndex::load(path).map_err(|err| {
+                                ConfigError::Invalid(format!("pqsb destination `{name}`: {err}"))
+                            })?;
+                            index.validate(self.network).map_err(|err| {
+                                ConfigError::Invalid(format!("pqsb destination `{name}`: {err}"))
+                            })?;
+                        }
+                    }
+                },
             }
         }
         if tills > 1 {
@@ -360,6 +425,36 @@ impl MintdConfig {
             fix(storage_dir);
             fix(mnemonic_file);
         }
+        if let Some(tool) = &mut self.alpha.pqsb_tool {
+            fix(tool);
+        }
+        for destination in self.destinations.values_mut() {
+            if let Some(path) = &mut destination.lock_index {
+                fix(path);
+            }
+        }
+    }
+
+    /// After relative `lock_index` paths are resolved, load and check each
+    /// public inventory. `validate` skips relative paths so a config file can
+    /// parse before its directory is known.
+    fn validate_pqsb_indexes(&self) -> Result<(), ConfigError> {
+        for (name, destination) in &self.destinations {
+            if destination.role != DestinationRole::Vault || destination.kind != VaultKind::Pqsb {
+                continue;
+            }
+            let path = destination.lock_index.as_ref().ok_or_else(|| {
+                ConfigError::Invalid(format!(
+                    "pqsb destination `{name}` needs lock_index pointing at a public lock file"
+                ))
+            })?;
+            let index = PqsbLockIndex::load(path)
+                .map_err(|err| ConfigError::Invalid(format!("pqsb destination `{name}`: {err}")))?;
+            index
+                .validate(self.network)
+                .map_err(|err| ConfigError::Invalid(format!("pqsb destination `{name}`: {err}")))?;
+        }
+        Ok(())
     }
 
     pub fn desk(&self, name: &str) -> Option<&DeskConfig> {
@@ -376,13 +471,44 @@ impl MintdConfig {
     pub fn vault_destinations(&self) -> Vec<(DestinationName, WatchedDescriptor, u32)> {
         self.destinations
             .iter()
-            .filter(|(_, destination)| destination.role == DestinationRole::Vault)
+            .filter(|(_, destination)| {
+                destination.role == DestinationRole::Vault
+                    && destination.kind == VaultKind::Descriptor
+            })
             .filter_map(|(name, destination)| {
                 let descriptor =
                     WatchedDescriptor::parse(destination.descriptor.as_deref()?, self.network)
                         .ok()?;
                 Some((name.parse().ok()?, descriptor, destination.lookahead))
             })
+            .collect()
+    }
+
+    /// Named PQSB vault destinations and their public lock inventories.
+    pub fn pqsb_vault_destinations(
+        &self,
+    ) -> Result<Vec<(DestinationName, PqsbLockIndex)>, ConfigError> {
+        let mut out = Vec::new();
+        for (name, destination) in &self.destinations {
+            if destination.role != DestinationRole::Vault || destination.kind != VaultKind::Pqsb {
+                continue;
+            }
+            let path = destination.lock_index.as_ref().ok_or_else(|| {
+                ConfigError::Invalid(format!("pqsb destination `{name}` needs lock_index"))
+            })?;
+            let index = PqsbLockIndex::load(path)?;
+            out.push((name.parse()?, index));
+        }
+        Ok(out)
+    }
+
+    pub fn pqsb_destination_names(&self) -> Vec<DestinationName> {
+        self.destinations
+            .iter()
+            .filter(|(_, destination)| {
+                destination.role == DestinationRole::Vault && destination.kind == VaultKind::Pqsb
+            })
+            .filter_map(|(name, _)| name.parse().ok())
             .collect()
     }
 
@@ -534,6 +660,67 @@ backend = "fake"
             "{REGTEST_BACKENDS}\n[onchain]\nbackend = \"fake\"\n\n[destinations.bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080]\nrole = \"till\"\n"
         );
         assert!(MintdConfig::from_toml_str(&base("regtest", &raw_address)).is_err());
+    }
+
+    #[test]
+    fn pqsb_vaults_need_the_alpha_switch_and_a_lock_index() {
+        let without_alpha = format!(
+            "{REGTEST_BACKENDS}\n[onchain]\nbackend = \"fake\"\n\n[destinations.vault-pqsb]\nrole = \"vault\"\nkind = \"pqsb\"\nlock_index = \"locks.json\"\n"
+        );
+        let err = MintdConfig::from_toml_str(&base("regtest", &without_alpha)).expect_err("alpha");
+        assert!(err.to_string().contains("[alpha] pqsb"), "{err}");
+
+        let with_alpha = format!(
+            "{REGTEST_BACKENDS}\n[onchain]\nbackend = \"fake\"\n\n[alpha]\npqsb = true\n\n[destinations.vault-pqsb]\nrole = \"vault\"\nkind = \"pqsb\"\n"
+        );
+        let err = MintdConfig::from_toml_str(&base("regtest", &with_alpha)).expect_err("index");
+        assert!(err.to_string().contains("lock_index"), "{err}");
+
+        let dir = std::env::temp_dir().join(format!(
+            "quay-pqsb-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("clock")
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let lock = crate::pqsb::lock_from_hash(
+            [0xab; 32],
+            crate::pqsb::DEFAULT_LEVEL,
+            LabNetwork::Regtest,
+        )
+        .expect("lock");
+        let index = crate::pqsb::PqsbLockIndex {
+            layout: crate::pqsb::PqsbLayout::SegwitP2wshPins,
+            level: crate::pqsb::DEFAULT_LEVEL,
+            locks: vec![lock],
+        };
+        let path = dir.join("locks.json");
+        std::fs::write(&path, serde_json::to_string(&index).expect("json")).expect("write");
+        let ok = format!(
+            "{REGTEST_BACKENDS}\n[onchain]\nbackend = \"fake\"\n\n[alpha]\npqsb = true\n\n[destinations.vault-pqsb]\nrole = \"vault\"\nkind = \"pqsb\"\nlock_index = \"{}\"\n",
+            path.display()
+        );
+        let config = MintdConfig::from_toml_str(&base("regtest", &ok)).expect("pqsb dest");
+        assert_eq!(config.pqsb_destination_names().len(), 1);
+        assert!(config.vault_destinations().is_empty());
+        let loaded = config.pqsb_vault_destinations().expect("load");
+        assert_eq!(loaded[0].0.as_str(), "vault-pqsb");
+        assert_eq!(loaded[0].1.level, 80);
+
+        let config_path = dir.join("mint.toml");
+        std::fs::write(
+            &config_path,
+            base(
+                "regtest",
+                &format!(
+                    "{REGTEST_BACKENDS}\n[onchain]\nbackend = \"fake\"\n\n[alpha]\npqsb = true\n\n[destinations.vault-pqsb]\nrole = \"vault\"\nkind = \"pqsb\"\nlock_index = \"locks.json\"\n"
+                ),
+            ),
+        )
+        .expect("config file");
+        let from_file = MintdConfig::load(&config_path).expect("relative lock_index");
+        assert_eq!(from_file.pqsb_destination_names()[0].as_str(), "vault-pqsb");
     }
 
     #[test]

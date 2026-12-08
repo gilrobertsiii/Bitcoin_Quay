@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { MobileMenu } from "@/components/mobile-menu";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
@@ -10,6 +11,12 @@ import { COMMONS_URL, UPSTREAM_REPO_URL } from "@/lib/copy";
 type ShellProps = {
   locale: Locale;
   children: ReactNode;
+};
+
+const menuLabels: Record<Locale, string> = {
+  en: "Menu", es: "Menú", pt: "Menu", fr: "Menu", de: "Menü", it: "Menu",
+  nl: "Menu", fi: "Valikko", sv: "Meny", ga: "Roghchlár", cs: "Nabídka",
+  pl: "Menu", ru: "Меню",
 };
 
 export function Shell({ locale, children }: ShellProps) {
@@ -33,23 +40,43 @@ export function Shell({ locale, children }: ShellProps) {
       <header className="bar">
         <div className="container bar-inner">
           <Link className="wordmark" href={localizePath("/", locale)}>
-            {shell.wordmarkBitcoin} <span>{shell.wordmarkQuay}</span>
+            <span className="pulse-wordmark-text">{shell.wordmarkBitcoin} <span>{shell.wordmarkQuay}</span></span>
+            <img className="pulse-wordmark-image" src="/pulse/BQ-Bitcoin-Quay-Pulse.svg" width="205" height="38" alt={`${shell.wordmarkBitcoin} ${shell.wordmarkQuay}`} />
           </Link>
-          <nav aria-label={shell.nav.home}>
+          <nav className="quay-desktop-nav" aria-label={shell.nav.home}>
             {nav.map((item) => (
               <Link key={item.href} href={item.href}>
                 {item.label}
               </Link>
             ))}
           </nav>
-          <LanguageSwitcher
-            variant="header"
-            heroLabel={switcher.heroLabel}
-            heroAriaLabel={switcher.heroAriaLabel}
-            headerAriaLabel={switcher.headerAriaLabel}
-            headerMenuId={switcher.headerMenuId}
-            footerAriaLabel={switcher.footerAriaLabel}
-          />
+          <div className="quay-desktop-language">
+            <LanguageSwitcher
+              variant="header"
+              heroLabel={switcher.heroLabel}
+              heroAriaLabel={switcher.heroAriaLabel}
+              headerAriaLabel={switcher.headerAriaLabel}
+              headerMenuId={switcher.headerMenuId}
+              footerAriaLabel={switcher.footerAriaLabel}
+            />
+          </div>
+          <MobileMenu label={menuLabels[locale]}>
+            <nav aria-label={shell.nav.home}>
+              {nav.map((item) => (
+                <Link key={item.href} href={item.href}>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <LanguageSwitcher
+              variant="header"
+              heroLabel={switcher.heroLabel}
+              heroAriaLabel={switcher.heroAriaLabel}
+              headerAriaLabel={switcher.headerAriaLabel}
+              headerMenuId={`${switcher.headerMenuId}-mobile`}
+              footerAriaLabel={switcher.footerAriaLabel}
+            />
+          </MobileMenu>
         </div>
       </header>
       <main id="main-content">{children}</main>
