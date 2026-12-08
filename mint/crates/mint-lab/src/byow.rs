@@ -13,7 +13,11 @@ pub fn bolt11_payment_hash(invoice: &str) -> LabResult<String> {
     Ok(hash.to_string())
 }
 
-pub fn format_byow_inbound_detail(source_wallet: &str, quote_id: &str, payment_hash: &str) -> String {
+pub fn format_byow_inbound_detail(
+    source_wallet: &str,
+    quote_id: &str,
+    payment_hash: &str,
+) -> String {
     format!("source={source_wallet} quote={quote_id} payment_hash={payment_hash}")
 }
 
