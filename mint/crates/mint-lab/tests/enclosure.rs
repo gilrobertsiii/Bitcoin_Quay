@@ -169,7 +169,10 @@ async fn threshold_holds_until_compliance_releases() {
     lab.core.open_member("m-0002", 0).expect("member");
     let operation = lab.core.begin_receive("m-0002", 60_000).expect("operation");
 
-    let held = lab.receive_for(&operation, 60_000).await.expect_err("held");
+    let held = lab
+        .receive_for(&operation, 60_000, None)
+        .await
+        .expect_err("held");
     assert!(held.contains("threshold_hold"), "{held}");
     let ledger = lab.read_ledger().expect("ledger");
     assert!(
@@ -218,7 +221,10 @@ async fn threshold_holds_until_compliance_releases() {
         })
         .expect("compliance release");
 
-    let quote = lab.receive_for(&operation, 60_000).await.expect("released");
+    let quote = lab
+        .receive_for(&operation, 60_000, None)
+        .await
+        .expect("released");
     lab.core.credit(&operation).expect("credit");
     let ledger = lab.read_ledger().expect("ledger");
     let release = ledger.intent(&pending).expect("intent");

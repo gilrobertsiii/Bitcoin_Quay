@@ -15,6 +15,7 @@ use quay::{ActionKind, Decision, GovernedRequest, Ledger, Profile, Role, actor};
 use quay_mintd::EnclosedMint;
 use rand::RngCore;
 
+use crate::byow::{self, format_byow_inbound_detail, refuse_non_byo_source};
 use crate::core_bank::CoreBank;
 use crate::desk::{Desk, MeltResult};
 
@@ -27,6 +28,8 @@ pub const TILL: &str = "till-onchain";
 /// Knobs for one lab run.
 #[derive(Debug, Clone)]
 pub struct LabOptions {
+    /// Quay profile under `quay/profiles/` (without `.toml`).
+    pub profile: &'static str,
     /// Adds the fake on-chain door, the till and vault destinations, a
     /// BitVault B-SSL vault on the in-memory chain, and a vault gate.
     pub onchain: bool,
@@ -38,6 +41,7 @@ pub struct LabOptions {
 impl Default for LabOptions {
     fn default() -> Self {
         Self {
+            profile: "credit-union-mint",
             onchain: false,
             threshold_sat: 5_000_000,
             vault_delay_blocks: 6,
@@ -123,7 +127,7 @@ impl Lab {
         let dir = unique_dir(tag);
         std::fs::create_dir_all(dir.join("secrets")).map_err(err)?;
 
-        let profile_text = std::fs::read_to_string(repo_profile("credit-union-mint"))
+        let profile_text = std::fs::read_to_string(repo_profile(options.profile))
             .map_err(err)?
             .replace(
                 "amount_minor = 5_000_000",
@@ -350,19 +354,63 @@ backend = "fake"
     /// issues notes, and the core credits the member.
     pub async fn member_receive(&self, member: &str, amount: u64) -> LabResult<OperationId> {
         let operation = self.core.begin_receive(member, amount).map_err(err)?;
-        self.receive_for(&operation, amount).await?;
+        self.receive_for(&operation, amount, None).await?;
+        self.core.credit(&operation).map_err(err)?;
+        Ok(operation)
+    }
+
+    /// Member receives over Lightning with a catalogued BYO source wallet id.
+    /// The Lightning desk still binds `X-Quay-Operation-Id`; CDK's fake wallet
+    /// stands in for the member pay. Quay records attribution only.
+    pub async fn member_receive_with_source(
+        &self,
+        member: &str,
+        amount: u64,
+        source_wallet: &str,
+    ) -> LabResult<OperationId> {
+        refuse_non_byo_source(source_wallet)?;
+        let operation = self.core.begin_receive(member, amount).map_err(err)?;
+        self.receive_for(&operation, amount, Some(source_wallet))
+            .await?;
         self.core.credit(&operation).map_err(err)?;
         Ok(operation)
     }
 
     /// The desk half of a receive, for an operation the core already opened.
-    pub async fn receive_for(&self, operation: &OperationId, amount: u64) -> LabResult<String> {
-        let (quote, _invoice) = self.lightning.receive_lightning(operation, amount).await?;
+    pub async fn receive_for(
+        &self,
+        operation: &OperationId,
+        amount: u64,
+        source_wallet: Option<&str>,
+    ) -> LabResult<String> {
+        let (quote, invoice) = self.lightning.receive_lightning(operation, amount).await?;
+        if let Some(source) = source_wallet {
+            let payment_hash = byow::bolt11_payment_hash(&invoice)?;
+            self.record_byow_inbound(operation, source, &quote, &payment_hash)?;
+        }
         self.lightning
             .wait_paid(&quote, Duration::from_secs(15))
             .await?;
         self.lightning.issue(&quote).await?;
         Ok(quote)
+    }
+
+    fn record_byow_inbound(
+        &self,
+        operation: &OperationId,
+        source_wallet: &str,
+        quote_id: &str,
+        payment_hash: &str,
+    ) -> LabResult<()> {
+        let detail = format_byow_inbound_detail(source_wallet, quote_id, payment_hash);
+        self.ledger
+            .record_observation(
+                "mint.byow_inbound",
+                &detail,
+                Some(operation.as_str()),
+                &mint_core::now_rfc3339(),
+            )
+            .map_err(err)
     }
 
     /// A member pays a Lightning invoice: the core debits, the Lightning

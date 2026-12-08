@@ -1,6 +1,7 @@
 //! Lab harness for the enclosed mint. Regtest only: it holds software keys
 //! for the mint signer, the desks, and the vault.
 
+pub mod byow;
 pub mod core_bank;
 pub mod desk;
 pub mod lab;

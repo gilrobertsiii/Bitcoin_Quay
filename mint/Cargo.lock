@@ -2525,6 +2525,7 @@ dependencies = [
  "cdk-http-client",
  "cdk-sqlite",
  "ldk-node",
+ "lightning-invoice",
  "mint-auditor",
  "mint-core",
  "mint-vault",

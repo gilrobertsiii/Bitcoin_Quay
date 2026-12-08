@@ -27,6 +27,7 @@ cdk-common.workspace = true
 cdk-sqlite.workspace = true
 cdk-http-client.workspace = true
 cdk-fake-wallet.workspace = true
+lightning-invoice = "0.34"
 # The lab LP: a second LDK node, same version CDK uses.
 ldk-node = { version = "0.7", optional = true }
 async-trait.workspace = true
