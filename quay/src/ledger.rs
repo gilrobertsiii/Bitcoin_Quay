@@ -393,11 +393,8 @@ impl Ledger {
             return Err(QuayError::SelfApproval);
         }
         let mining_approve = (decision == Decision::Approve
-            && intent
-                .connector
-                .as_deref()
-                .is_some_and(is_mining_connector))
-            .then_some(intent_id);
+            && intent.connector.as_deref().is_some_and(is_mining_connector))
+        .then_some(intent_id);
         self.validate_stored_intent(intent, &self.intents, mining_approve)?;
         if intent.kind.compliance_decides() && actor.role != Role::Compliance {
             return Err(QuayError::ComplianceDecides(intent.kind));
@@ -678,14 +675,14 @@ impl Ledger {
         let unit = normalized(intent.unit.as_deref());
         let subject = normalized(intent.subject.as_deref());
         let amount_minor = intent.amount_minor;
-        let (needs_destination, needs_unit, needs_amount, needs_subject) =
-            match intent.kind.shape() {
-                Shape::Bare => (false, false, false, false),
-                Shape::Move => (true, true, true, false),
-                Shape::Unit => (false, true, false, false),
-                Shape::Release => (false, true, true, true),
-                Shape::Target => (false, true, true, false),
-            };
+        let (needs_destination, needs_unit, needs_amount, needs_subject) = match intent.kind.shape()
+        {
+            Shape::Bare => (false, false, false, false),
+            Shape::Move => (true, true, true, false),
+            Shape::Unit => (false, true, false, false),
+            Shape::Release => (false, true, true, true),
+            Shape::Target => (false, true, true, false),
+        };
         check_field(
             intent.kind,
             "destination",
@@ -693,7 +690,12 @@ impl Ledger {
             destination.is_some(),
         )?;
         check_field(intent.kind, "unit", needs_unit, unit.is_some())?;
-        check_field(intent.kind, "amount_minor", needs_amount, amount_minor.is_some())?;
+        check_field(
+            intent.kind,
+            "amount_minor",
+            needs_amount,
+            amount_minor.is_some(),
+        )?;
         check_field(intent.kind, "subject", needs_subject, subject.is_some())?;
         if let Some(name) = destination.as_deref() {
             if !self.destinations.contains(name) {

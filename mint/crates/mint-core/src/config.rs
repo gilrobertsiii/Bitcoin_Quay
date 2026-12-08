@@ -287,7 +287,10 @@ impl MintdConfig {
             return Err(invalid("one desk must be marked treasury = true"));
         }
         for (label, hash) in [
-            ("admin_token_sha256", self.enclosure.admin_token_sha256.as_str()),
+            (
+                "admin_token_sha256",
+                self.enclosure.admin_token_sha256.as_str(),
+            ),
             (
                 "auditor_token_sha256",
                 self.enclosure.auditor_token_sha256.as_str(),

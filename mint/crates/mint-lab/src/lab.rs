@@ -150,11 +150,8 @@ impl Lab {
         let mut entropy = [0u8; 16];
         rand::thread_rng().fill_bytes(&mut entropy);
         let mnemonic = bip39::Mnemonic::from_entropy(&entropy).map_err(err)?;
-        mint_core::write_secret_file(
-            dir.join("secrets/mint.mnemonic"),
-            mnemonic.to_string(),
-        )
-        .map_err(err)?;
+        mint_core::write_secret_file(dir.join("secrets/mint.mnemonic"), mnemonic.to_string())
+            .map_err(err)?;
 
         let chain = Arc::new(MemoryChain::new());
         let keys = if options.onchain {
