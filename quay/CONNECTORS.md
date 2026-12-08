@@ -104,7 +104,7 @@ The attachment point is the mint on-chain vault lane, under the same treasury in
 3. Point the mint at a **public** lock index (scriptPubKeys only). Secrets stay in `mint/` on regtest.
 4. Keep spends refused until a later activation. Do not list this name on shipped profiles until an independent script audit, encrypted lock files, and a recovery story an examiner can test — or until Espresso's Bunker Mode can sit in front of vault-gate.
 
-Until then, shipped profiles refuse `pqsb-vault` as an unknown connector. A lab profile that lists it without `alpha_features = ["pqsb"]` is refused at intent create. A listing is not an allowlist entry.
+Until then, shipped profiles refuse `pqsb-vault` as an unknown connector. A lab profile that lists it without `alpha_features = ["pqsb"]` is refused at intent create. The ecosystem directory may list Espresso PQSB; a listing is not an allowlist entry.
 
 ## Mempool overlay (future)
 

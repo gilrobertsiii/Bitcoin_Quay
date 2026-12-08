@@ -51,6 +51,22 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "A listing here does not authorize the connector. No sidecar ships in this tree. The Cashu API stays desk-only. Lab mint remains on regtest/signet.",
   },
   {
+    id: "pqsb-vault",
+    name: "Espresso PQSB",
+    tagline:
+      "Open-source one-time SegWit P2WSH locks from Espresso Systems. First reserved future vault (`pqsb-vault`) for institutional reserve — not a member wallet, not Lightning, not PQSB-legacy. Unaudited research.",
+    status: "pre-alpha",
+    githubUrl: "https://github.com/EspressoSystems/pqsb",
+    websiteUrl: "https://www.espressosys.com",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
+    license: "MIT",
+    quayFit:
+      "Future vault connector: first name in a reserve-lock catalog, separate from BYO wallets. Treasury moves name `vault-pqsb`; the mint maps that to the next unused public lock. Dual control stays on the Quay ledger. Spends stay refused until a later activation. Shipped profiles do not list `pqsb-vault`. SegWit P2WSH pins only.",
+    note:
+      "A listing here does not authorize the connector. Quay does not vendor the solver or plaintext lock files. This is not a quantum attestation. Lab mint remains on regtest/signet.",
+  },
+  {
     id: "mempool-overlay",
     name: "Mempool overlay",
     tagline:
