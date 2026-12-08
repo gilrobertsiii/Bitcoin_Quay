@@ -6,7 +6,7 @@ import { IndustryConstellation } from "@/components/industry-constellation";
 import { JsonLd } from "@/components/json-ld";
 import { MailtoCta } from "@/components/mailto-cta";
 import { QuayLexiconStrip } from "@/components/quay-lexicon-strip";
-import { buildLocalizedMailtos, COMMONS_URL } from "@/lib/copy";
+import { buildLocalizedMailtos, COMMONS_URL, QUAY_REPO_URL } from "@/lib/copy";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { localizePath } from "@/lib/i18n/paths";
@@ -212,10 +212,14 @@ export function HomeView({ locale }: HomeViewProps) {
           <h2>{home.contribute.heading}</h2>
           <p>{home.contribute.body}</p>
           <div className="cta-row">
-            <MailtoCta
-              href={mailtos.contributeInvite}
-              label={home.contribute.ctaInviteLabel}
-            />
+            <a
+              className="action"
+              href={QUAY_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {home.contribute.ctaInviteLabel} ↗
+            </a>
             <Link
               className="action action-secondary"
               href={`${localizePath("/project", locale)}#contribute`}

@@ -250,11 +250,14 @@ async fn halt_blocks_issuance_until_an_approved_resume() {
         .expect_err("halted");
     assert!(refused.contains("issuance_halted"), "{refused}");
 
-    let (_, paid) = lab
+    let refused_pay = lab
         .member_pay("m-0003", 2_000, &Lab::invoice(2_000))
         .await
-        .expect("melts still work while halted");
-    assert!(paid.paid);
+        .expect_err("melts blocked while halted");
+    assert!(
+        refused_pay.contains("halt") || refused_pay.contains("issuance_halted"),
+        "{refused_pay}"
+    );
 
     let resume = lab
         .approve(sat_control(ActionKind::IssuanceResume))

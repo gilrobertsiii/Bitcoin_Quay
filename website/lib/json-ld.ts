@@ -1,6 +1,7 @@
 import {
   CONTACT_EMAIL,
   MIT_LICENSE_URL,
+  QUAY_REPO_URL,
   SITE_DATE_MODIFIED,
   SITE_DATE_PUBLISHED,
   SITE_NAME,
@@ -87,6 +88,7 @@ function softwareSourceCodeNode(locale: Locale): JsonLdNode {
     programmingLanguage: "Rust",
     runtimePlatform: "Linux, macOS, Windows (separate process alongside BLVM)",
     license: MIT_LICENSE_URL,
+    codeRepository: QUAY_REPO_URL,
     isBasedOn: UPSTREAM_REPO_URL,
     isAccessibleForFree: true,
     url: absoluteUrl(localizePath("/project", locale)),

@@ -14,6 +14,11 @@ export const COMMONS_URL = "https://thebitcoincommons.org";
 
 export const UPSTREAM_REPO_URL = "https://github.com/BTCDecoded/blvm";
 
+export const QUAY_REPO_URL = "https://github.com/gilrobertsiii/Bitcoin_Quay";
+
+export const QUAY_SECURITY_ADVISORY_URL =
+  "https://github.com/gilbertrobertsiii/Bitcoin_Quay/security/advisories/new";
+
 export const COMMONS_SECURITY_URL =
   "https://github.com/BTCDecoded/blvm/blob/main/SECURITY.md";
 

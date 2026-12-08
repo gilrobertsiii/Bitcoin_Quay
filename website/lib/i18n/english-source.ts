@@ -338,9 +338,9 @@ export const HOME_CONTENT = {
   },
   contribute: {
     kicker: "Join the Cause",
-    heading: "Invite-only in Pre-Alpha. Public open source at Alpha.",
-    body: "Bitcoin Quay is an open-source mission, not a closed startup. During Pre-Alpha we are keeping active contributor access invite-only while we lock down the first credit-union control profile with live testers. Upon our Alpha release, the full project opens publicly under the MIT license for anyone to inspect, fork, and build on.",
-    ctaInviteLabel: "Request a Pre-Alpha invite",
+    heading: "Public MIT repository. Contributions welcome.",
+    body: "Bitcoin Quay is an open-source mission under the MIT license. The full tree—including the Quay compliance crate, the enclosed lab mint, and this site—is on GitHub. Credit-union profiles are still hardening with live testers; read CONTRIBUTING.md before you open a pull request.",
+    ctaInviteLabel: "View on GitHub",
     ctaProjectLabel: "See how the project is organized",
   },
 };
@@ -425,6 +425,12 @@ export const REPO_MAP = [
       "Starts with `credit-union.toml` and `soc-crosswalk.toml`. Each profile defines allowed connectors, masking rules, and auditor criteria.",
   },
   {
+    path: "mint/",
+    role: "Enclosed lab mint (regtest/signet only)",
+    details:
+      "The only directory allowed to hold keys. Cashu CDK mint, vault gate, and lab scenarios. Configuration refuses mainnet.",
+  },
+  {
     path: "website/",
     role: "Public mission site (Next.js)",
     details:
@@ -496,7 +502,7 @@ export const PROJECT_FAQS: readonly FaqItem[] = [
   {
     question: "How can developers or compliance reviewers contribute right now?",
     answer:
-      "During Pre-Alpha, active repository collaboration is invite-only while live credit union testers harden the first profile. Contributors can email to request a Pre-Alpha invite, and the full project opens publicly under the MIT license upon Alpha release.",
+      "Clone https://github.com/gilrobertsiii/Bitcoin_Quay (MIT license), read CONTRIBUTING.md, and open pull requests against main. Start with quay/ tests (`cargo test --manifest-path quay/Cargo.toml`) or docs. Credit-union profiles are still maturing with live testers—expect review on control-design changes.",
   },
   {
     question: "Where should security vulnerabilities be reported?",

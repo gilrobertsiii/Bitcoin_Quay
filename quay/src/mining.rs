@@ -26,11 +26,13 @@ pub fn max_devices_for_network(limits: &MiningLimits, network: MiningNetwork) ->
     }
 }
 
-pub fn count_approved_devices(intents: &[Intent], network: MiningNetwork) -> u32 {
+/// Slots stay consumed after approval, execution, or failure. Only a rejected
+/// enrollment frees the cap.
+pub fn count_enrolled_devices(intents: &[Intent], network: MiningNetwork) -> u32 {
     intents
         .iter()
         .filter(|intent| {
-            intent.status == Status::Approved
+            intent.status != Status::Rejected
                 && intent.connector.as_deref() == Some(MINING_DEVICE)
                 && intent.network == Some(network)
         })
@@ -67,16 +69,16 @@ pub fn validate_mining_request(
             if class != limits.device_class {
                 return Err(QuayError::DeviceClassRefused(class.to_string()));
             }
-            let approved = count_approved_devices(intents, network);
+            let enrolled = count_enrolled_devices(intents, network);
             let max = max_devices_for_network(limits, network);
             if approving_intent_id.is_some() {
-                if approved >= max {
+                if enrolled > max {
                     return Err(QuayError::MiningCapExceeded {
                         network: network.to_string(),
                         max,
                     });
                 }
-            } else if approved >= max {
+            } else if enrolled >= max {
                 return Err(QuayError::MiningCapExceeded {
                     network: network.to_string(),
                     max,

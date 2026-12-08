@@ -517,6 +517,50 @@ fn approvals_and_verify_commands_read_a_saved_ledger() {
 }
 
 #[test]
+fn planted_custody_intent_cannot_be_decided_after_load() {
+    let mut ledger = mint_ledger();
+    let id = ledger
+        .create_governed_intent(&actor("maker-1", Role::Maker), rebalance(1_000), T0)
+        .expect("create");
+    let mut doc: serde_json::Value =
+        serde_json::from_str(&ledger.to_json().expect("json")).expect("value");
+    doc["intents"][0]["kind"] = serde_json::json!("custody");
+    let mut loaded = Ledger::from_json(&doc.to_string()).expect("load");
+    let err = loaded
+        .decide(
+            &actor("checker-1", Role::Checker),
+            &id,
+            Decision::Approve,
+            T1,
+        )
+        .expect_err("custody approve");
+    assert!(matches!(
+        err,
+        QuayError::ForbiddenAction(ActionKind::Custody)
+    ));
+    assert!(matches!(loaded.verify(), Err(QuayError::Tampered(_))));
+}
+
+#[test]
+fn export_command_verifies_before_dumping_evidence() {
+    let mut ledger = mint_ledger();
+    approved_rebalance(&mut ledger);
+    let path = temp_path("export");
+    ledger.save(&path).expect("save");
+    let path_str = path.to_str().expect("utf8").to_string();
+    run_command(["export", "--ledger", &path_str]).expect("export");
+    let mut doc: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&path).expect("read")).expect("value");
+    doc["evidence"][0]["amount_minor"] = serde_json::json!(1);
+    fs::write(&path, doc.to_string()).expect("write");
+    assert!(matches!(
+        run_command(["export", "--ledger", &path_str]),
+        Err(QuayError::Tampered(_))
+    ));
+    let _ = fs::remove_file(&path);
+}
+
+#[test]
 fn integration_requests_still_refuse_member_data() {
     let mut ledger = mint_ledger();
     let err = ledger

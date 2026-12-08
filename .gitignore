@@ -59,3 +59,11 @@ planning/
 .DS_Store
 Thumbs.db
 
+# Local agent tooling (never commit)
+.omni/
+.claude/
+.agents/
+.kiro/
+.env.omni
+.omni/collector.json
+

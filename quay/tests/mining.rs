@@ -123,7 +123,7 @@ fn signet_bitaxe_cap_one_at_create_and_approve() {
             "2026-12-01T12:00:00Z",
         )
         .expect("pending");
-    let second_pending = ledger2
+    let err = ledger2
         .create_intent(
             &maker,
             mining_device(
@@ -135,7 +135,8 @@ fn signet_bitaxe_cap_one_at_create_and_approve() {
             ),
             "2026-12-01T12:01:00Z",
         )
-        .expect("second pending while none approved");
+        .expect_err("second pending exceeds cap");
+    assert!(matches!(err, QuayError::MiningCapExceeded { .. }));
     ledger2
         .decide(
             &checker,
@@ -144,15 +145,7 @@ fn signet_bitaxe_cap_one_at_create_and_approve() {
             "2026-12-01T12:05:00Z",
         )
         .expect("approve first pending");
-    let err = ledger2
-        .decide(
-            &checker,
-            &second_pending,
-            Decision::Approve,
-            "2026-12-01T12:06:00Z",
-        )
-        .expect_err("second approve");
-    assert!(matches!(err, QuayError::MiningCapExceeded { .. }));
+    ledger2.verify().expect("mining ledger verifies");
 }
 
 #[test]

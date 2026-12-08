@@ -34,43 +34,43 @@ jobs:
     name: quay kernel
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Install toolchain from rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@a226078fbb8ddbf516e67e482df62dd41dd2de5f
         with:
           workspaces: quay -> target
       - name: fmt
         run: cargo fmt --manifest-path quay/Cargo.toml --check
       - name: clippy
-        run: cargo clippy --manifest-path quay/Cargo.toml --all-targets -- -D warnings
+        run: cargo clippy --manifest-path quay/Cargo.toml --all-targets --locked -- -D warnings
       - name: test
-        run: cargo test --manifest-path quay/Cargo.toml
+        run: cargo test --manifest-path quay/Cargo.toml --locked
 
   mint:
     name: mint workspace
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Install protoc
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Install toolchain from rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@a226078fbb8ddbf516e67e482df62dd41dd2de5f
         with:
           workspaces: mint -> target
       - name: fmt
         run: cargo fmt --manifest-path mint/Cargo.toml --all --check
       - name: clippy
-        run: cargo clippy --manifest-path mint/Cargo.toml --workspace --all-targets -- -D warnings
+        run: cargo clippy --manifest-path mint/Cargo.toml --workspace --all-targets --locked -- -D warnings
       - name: clippy (alpha-stable-channels, regtest-e2e)
         run: |
-          cargo clippy --manifest-path mint/Cargo.toml -p quay-mintd --all-targets --features alpha-stable-channels -- -D warnings
-          cargo clippy --manifest-path mint/Cargo.toml -p mint-lab --all-targets --features regtest-e2e -- -D warnings
+          cargo clippy --manifest-path mint/Cargo.toml -p quay-mintd --all-targets --locked --features alpha-stable-channels -- -D warnings
+          cargo clippy --manifest-path mint/Cargo.toml -p mint-lab --all-targets --locked --features regtest-e2e -- -D warnings
       - name: test (default features)
-        run: cargo test --manifest-path mint/Cargo.toml --workspace
+        run: cargo test --manifest-path mint/Cargo.toml --workspace --locked
       - name: test (alpha-stable-channels compiled in, still inactive)
-        run: cargo test --manifest-path mint/Cargo.toml -p quay-mintd --features alpha-stable-channels
+        run: cargo test --manifest-path mint/Cargo.toml -p quay-mintd --locked --features alpha-stable-channels
 
   regtest-e2e:
     name: regtest end-to-end
@@ -79,12 +79,12 @@ jobs:
     needs: [quay, mint]
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Install protoc
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Install toolchain from rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@a226078fbb8ddbf516e67e482df62dd41dd2de5f
         with:
           workspaces: |
             . -> target

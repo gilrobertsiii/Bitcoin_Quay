@@ -11,6 +11,7 @@ permissions:
 jobs:
   deny:
     name: cargo-deny
+    if: github.repository == 'BTCDecoded/blvm'
     runs-on: [self-hosted, Linux, X64, builds]
     steps:
       - uses: actions/checkout@v6
@@ -34,7 +35,7 @@ jobs:
 
   semver:
     name: cargo-semver-checks
-    if: github.event_name == 'pull_request'
+    if: github.repository == 'BTCDecoded/blvm' && github.event_name == 'pull_request'
     runs-on: [self-hosted, Linux, X64, builds]
     steps:
       - uses: actions/checkout@v6
