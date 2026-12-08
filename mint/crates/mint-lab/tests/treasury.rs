@@ -297,8 +297,8 @@ service_id = "quay-mintd"
 [enclosure]
 listen = "127.0.0.1:8085"
 admin_listen = "127.0.0.1:8086"
-admin_token_sha256 = "{hash}"
-auditor_token_sha256 = "{hash}"
+admin_token_sha256 = "{admin}"
+auditor_token_sha256 = "{auditor}"
 
 [[desks]]
 name = "treasury"
@@ -331,7 +331,8 @@ kind = "pqsb"
 lock_index = "{locks}"
 "#,
         ledger = dir.join("ledger.json").display(),
-        hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        admin = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        auditor = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         desk = desk_hash,
         data = dir.join("mint").display(),
         locks = locks_path.display(),

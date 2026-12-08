@@ -203,7 +203,7 @@ service_id = "quay-mintd"
 listen = "{cashu_addr}"
 admin_listen = "{admin_addr}"
 admin_token_sha256 = "{admin_hash}"
-auditor_token_sha256 = "{admin_hash}"
+auditor_token_sha256 = "{auditor_hash}"
 
 [[desks]]
 name = "treasury"
@@ -235,6 +235,7 @@ mnemonic_file = "{ldk_mnemonic}"
         cashu_addr = cashu.local_addr().expect("addr"),
         admin_addr = admin.local_addr().expect("addr"),
         admin_hash = hash_token("regtest-admin"),
+        auditor_hash = hash_token("regtest-auditor"),
         treasury_hash = hash_token("regtest-treasury"),
         desk_hash = hash_token(DESK_TOKEN),
         data = dir.join("data").display(),

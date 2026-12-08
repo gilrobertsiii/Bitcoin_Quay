@@ -8,6 +8,7 @@ use quay::{Ledger, Profile};
 use quay_mintd::{EnclosedMint, MintdError, Refusal};
 
 const HASH: &str = "abababababababababababababababababababababababababababababababab";
+const AUDITOR_HASH: &str = "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd";
 
 fn dir(tag: &str) -> PathBuf {
     let stamp = std::time::SystemTime::now()
@@ -71,7 +72,7 @@ service_id = "quay-mintd"
 listen = "127.0.0.1:0"
 admin_listen = "127.0.0.1:1"
 admin_token_sha256 = "{HASH}"
-auditor_token_sha256 = "{HASH}"
+auditor_token_sha256 = "{AUDITOR_HASH}"
 
 [[desks]]
 name = "treasury"
@@ -309,7 +310,7 @@ service_id = "quay-mintd"
 listen = "127.0.0.1:0"
 admin_listen = "127.0.0.1:1"
 admin_token_sha256 = "{HASH}"
-auditor_token_sha256 = "{HASH}"
+auditor_token_sha256 = "{AUDITOR_HASH}"
 
 [[desks]]
 name = "treasury"

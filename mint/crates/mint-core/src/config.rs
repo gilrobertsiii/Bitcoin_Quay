@@ -295,7 +295,7 @@ impl MintdConfig {
         ] {
             if !token_hashes.insert(hash) {
                 return Err(ConfigError::Invalid(format!(
-                    "enclosure.{label} must differ from every desk and operator token hash"
+                    "enclosure.{label} must differ from every desk token and from the other enclosure token hash"
                 )));
             }
         }
