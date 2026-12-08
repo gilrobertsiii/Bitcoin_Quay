@@ -368,9 +368,22 @@ backend = "fake"
         amount: u64,
         source_wallet: &str,
     ) -> LabResult<OperationId> {
+        self.member_receive_with_source_evidence(member, amount, source_wallet, None)
+            .await
+    }
+
+    /// Same as [`member_receive_with_source`], with optional last-hop evidence
+    /// (routing hint only — not member identity).
+    pub async fn member_receive_with_source_evidence(
+        &self,
+        member: &str,
+        amount: u64,
+        source_wallet: &str,
+        last_hop_pubkey: Option<&str>,
+    ) -> LabResult<OperationId> {
         refuse_non_byo_source(source_wallet)?;
         let operation = self.core.begin_receive(member, amount).map_err(err)?;
-        self.receive_for(&operation, amount, Some(source_wallet))
+        self.receive_for_evidence(&operation, amount, Some(source_wallet), last_hop_pubkey)
             .await?;
         self.core.credit(&operation).map_err(err)?;
         Ok(operation)
@@ -383,10 +396,27 @@ backend = "fake"
         amount: u64,
         source_wallet: Option<&str>,
     ) -> LabResult<String> {
+        self.receive_for_evidence(operation, amount, source_wallet, None)
+            .await
+    }
+
+    pub async fn receive_for_evidence(
+        &self,
+        operation: &OperationId,
+        amount: u64,
+        source_wallet: Option<&str>,
+        last_hop_pubkey: Option<&str>,
+    ) -> LabResult<String> {
         let (quote, invoice) = self.lightning.receive_lightning(operation, amount).await?;
         if let Some(source) = source_wallet {
             let payment_hash = byow::bolt11_payment_hash(&invoice)?;
-            self.record_byow_inbound(operation, source, &quote, &payment_hash)?;
+            self.record_byow_inbound(
+                operation,
+                source,
+                &quote,
+                &payment_hash,
+                last_hop_pubkey,
+            )?;
         }
         self.lightning
             .wait_paid(&quote, Duration::from_secs(15))
@@ -401,8 +431,12 @@ backend = "fake"
         source_wallet: &str,
         quote_id: &str,
         payment_hash: &str,
+        last_hop_pubkey: Option<&str>,
     ) -> LabResult<()> {
-        let detail = format_byow_inbound_detail(source_wallet, quote_id, payment_hash);
+        let mut detail = format_byow_inbound_detail(source_wallet, quote_id, payment_hash);
+        if let Some(pubkey) = last_hop_pubkey {
+            detail.push_str(&format!(" last_hop={pubkey}"));
+        }
         self.ledger
             .record_observation(
                 "mint.byow_inbound",

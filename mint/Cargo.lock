@@ -2517,6 +2517,7 @@ name = "mint-lab"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
  "bip39",
  "bitcoin",
  "cdk",

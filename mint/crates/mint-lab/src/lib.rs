@@ -5,6 +5,7 @@ pub mod byow;
 pub mod core_bank;
 pub mod desk;
 pub mod lab;
+pub mod lnurl_gateway;
 #[cfg(feature = "regtest-e2e")]
 pub mod lab_lp;
 
