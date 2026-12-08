@@ -121,7 +121,7 @@ connectors = ["{connector}"]
         let id = ledger
             .create_intent(
                 &actor("maker-1", Role::Maker),
-                IntentRequest::integration(*connector, &format!("vd-{connector}")),
+                IntentRequest::integration(*connector, format!("vd-{connector}")),
                 "2026-12-08T12:00:00Z",
             )
             .expect("create");

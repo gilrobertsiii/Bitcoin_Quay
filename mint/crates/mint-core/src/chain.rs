@@ -228,6 +228,24 @@ pub struct WatchedUtxo {
     pub label: String,
 }
 
+/// Confirmed on-chain inbound with the paying transaction's inputs, not only
+/// the received outpoint.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InboundOnchainCredit {
+    pub received_outpoint: OutPoint,
+    pub paying_vins: Vec<OutPoint>,
+}
+
+pub fn inbound_credit_from_tx(tx: &Transaction, received_vout: u32) -> InboundOnchainCredit {
+    InboundOnchainCredit {
+        received_outpoint: OutPoint {
+            txid: tx.compute_txid(),
+            vout: received_vout,
+        },
+        paying_vins: tx.input.iter().map(|input| input.previous_output).collect(),
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WatchedSpend {
     pub outpoint: OutPoint,
@@ -721,6 +739,28 @@ mod tests {
         assert_eq!(watcher.reused_labels(), vec!["vault-pqsb:0".to_string()]);
         assert!(watcher.seen_scripts().contains(&lock));
         assert!(watcher.live_scripts().contains(&lock));
+    }
+
+    #[test]
+    fn inbound_credit_names_paying_vins() {
+        let funding = OutPoint::null();
+        let tx = Transaction {
+            version: Version::TWO,
+            lock_time: absolute::LockTime::ZERO,
+            input: vec![TxIn {
+                previous_output: funding,
+                script_sig: ScriptBuf::new(),
+                sequence: Sequence::MAX,
+                witness: Witness::new(),
+            }],
+            output: vec![TxOut {
+                value: Amount::from_sat(2_000),
+                script_pubkey: ScriptBuf::from_bytes(vec![0x52]),
+            }],
+        };
+        let credit = inbound_credit_from_tx(&tx, 0);
+        assert_eq!(credit.paying_vins, vec![funding]);
+        assert_eq!(credit.received_outpoint.vout, 0);
     }
 
     #[test]

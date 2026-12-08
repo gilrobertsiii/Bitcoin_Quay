@@ -114,7 +114,7 @@ async fn listed_lightning_wallets_record_separate_sources() {
         ("m-0022", ECLAIR_MOBILE, 1_200),
     ] {
         lab.core.open_member(member, 0).expect("member");
-        lab.member_receive_with_source(&member, amount, wallet)
+        lab.member_receive_with_source(member, amount, wallet)
             .await
             .expect(wallet);
         let ledger = lab.read_ledger().expect("ledger");

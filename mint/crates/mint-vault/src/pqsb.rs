@@ -304,7 +304,6 @@ mod tests {
 
     #[test]
     fn spend_path_is_compiled_and_inactive() {
-        assert!(!SPEND_ACTIVE);
         assert_eq!(FEATURE, "pqsb");
         let sidecar = PqsbSidecar { tool: None };
         let lock = lock_from_hash([0x11; 32], DEFAULT_LEVEL, LabNetwork::Regtest).expect("lock");

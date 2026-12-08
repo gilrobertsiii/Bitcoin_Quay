@@ -109,6 +109,7 @@ Master catalog and build order: [`docs/plans/byow-inbound-integration.md`](../do
 | `settlement-lnd` | CU-operated LND receive |
 | `settlement-cln` | CU-operated Core Lightning receive |
 
+Fixture-backed adapters and screening helpers for `settlement-btcpay`, `settlement-lnd`, and `settlement-cln` live in `mint/crates/inbound-settlement/` (not linked into default `quay-mintd`). `settlement-galoy` stays reserved until a credit union picks self-host vs hosted Blink vs the 2026 Rust core.
 Source wallet ids (`zeus-ln`, …) stay separate from settlement ids. The member still pays one BOLT11 from the selected settlement plugin.
 
 ### Beachheads (`BEACHHEAD_CONNECTORS`)

@@ -6,6 +6,7 @@ members = [
     "crates/mint-vault",
     "crates/mint-auditor",
     "crates/mint-lab",
+    "crates/inbound-settlement",
 ]
 
 [workspace.package]
@@ -22,6 +23,7 @@ mint-core = { path = "crates/mint-core" }
 quay-mintd = { path = "crates/quay-mintd", default-features = false }
 mint-vault = { path = "crates/mint-vault" }
 mint-auditor = { path = "crates/mint-auditor" }
+inbound-settlement = { path = "crates/inbound-settlement" }
 
 # Cashu CDK. Exact pins: CDK is 0.x and changes its API between minor releases.
 cdk = { version = "=0.18.3", default-features = false, features = ["mint", "wallet"] }
