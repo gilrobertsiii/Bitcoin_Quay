@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { ReactNode } from "react";
 
 import "@/app/globals.css";
@@ -18,6 +19,7 @@ export function DocumentShell({ locale, children }: DocumentShellProps) {
     <html lang={htmlLang} className={FONT_CLASS_NAMES}>
       <body>
         <Shell locale={locale}>{children}</Shell>
+        <Script src="/pulse/quay-motion.js" strategy="afterInteractive" />
       </body>
     </html>
   );
