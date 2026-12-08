@@ -230,6 +230,10 @@ pub fn connector_for_method(method: &str) -> &'static str {
 
 #[cfg(feature = "alpha-stable-channels")]
 pub mod stable_channels;
+#[cfg(feature = "alpha-liquid")]
+pub mod liquid_beachhead;
+#[cfg(feature = "alpha-ark")]
+pub mod ark_beachhead;
 
 #[cfg(test)]
 mod tests {

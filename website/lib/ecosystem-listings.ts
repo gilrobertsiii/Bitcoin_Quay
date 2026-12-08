@@ -64,7 +64,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
     quayFit:
       "Future connector: first name in a BYO Lightning catalog. Members keep ZEUS (and later other Lightning wallets) on their device. The credit union's existing member app shows the core rail balance only — not wallet capabilities. Payments still go through core operation ids; the Lightning desk holds the mint notes. Shipped profiles do not list `zeus-ln`. Altcoin wallets are a later lane.",
     note:
-      "A listing here does not authorize the connector on shipped profiles. A lab sidecar exists on `credit-union-mint-byow.toml` for regtest/signet `mint-lab` only. The Cashu API stays desk-only.",
+      "A listing here does not authorize the connector on shipped profiles. A lab sidecar exists on `credit-union-mint-byow.toml` for regtest/signet `mint-lab` (Zeus, LNURL, and other BYO wallet toggles). The Cashu API stays desk-only.",
   },
   {
     id: "blixt-ln",

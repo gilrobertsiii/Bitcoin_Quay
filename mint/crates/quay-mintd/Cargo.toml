@@ -24,6 +24,8 @@ alpha-stable-channels = []
 # Compiles the PQSB vault lane. Spends stay refused even when all three
 # alpha locks are set.
 alpha-pqsb = []
+alpha-liquid = []
+alpha-ark = []
 
 [dependencies]
 quay.workspace = true
