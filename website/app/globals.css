@@ -232,6 +232,18 @@ p {
   margin-bottom: 0.75rem;
 }
 
+.ecosystem-lane {
+  margin-top: 2.5rem;
+}
+
+.ecosystem-lane:first-of-type {
+  margin-top: 1.5rem;
+}
+
+.ecosystem-lane .grid {
+  margin-top: 0;
+}
+
 /* Hero + Constellation */
 
 .hero {
