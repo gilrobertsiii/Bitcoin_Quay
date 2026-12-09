@@ -23,7 +23,7 @@ export const svDictionary: SiteDictionary = {
       "breakdown": "Fördelning",
       "contact": "Kontakta"
     },
-    "footBrand": "MIT-licens. Oberoende efterlevnadsgaffel av BTCDecoded/blvm. Pre-Alpha-bidragsgivares åtkomst är endast inbjudan; offentlig öppen källkod på Alpha.",
+    "footBrand": "MIT License. Independent compliance fork of BTCDecoded/blvm. Public on GitHub — contributions welcome.",
     "footNotice": "Endast kontrolldesign. Bitcoin Quay är under aktiv utveckling, är inte för produktionsmedlems- eller kunddata och är inte en SOC-, PCI-, NACHA-, HIPAA-, FERPA-, FedRAMP- eller CMMC-certifiering.",
     "footLinks": {
       "industries": "industrier",
@@ -102,7 +102,7 @@ export const svDictionary: SiteDictionary = {
       "navLabel": "Projekt",
       "title": "Projektet",
       "ogTitle": "Varför högkompatibel Bitcoin-programvara hör hemma i det fria",
-      "description": "Varför reglerade Bitcoin-kontroller bör vara öppen källkod, hur Bitcoin Quay-förvaret spårar BTCDecoded/blvm under MIT-licensen och hur man går med i Pre-Alpha före public Alpha.",
+      "description": "Why regulated Bitcoin controls should be open source, how the Bitcoin Quay repository tracks BTCDecoded/blvm under the MIT license, and how to contribute on GitHub.",
       "keywords": [
         "programvara för öppen källkod",
         "Rust Bitcoin-efterlevnadslåda",
@@ -158,12 +158,12 @@ export const svDictionary: SiteDictionary = {
       "path": "/contact",
       "navLabel": "Kontakta",
       "title": "Kontakta",
-      "ogTitle": "Kontakta Bitcoin Quay — CU/CDFI-uppdateringar och Pre-Alpha-inbjudningar",
-      "description": "Nå Bitcoin Quay via e-post för uppdateringar av Credit Union och CDFI, pre-Alpha-bidragsinbjudningar eller institutionella genomgångar. Ingen formulärlagring eller medlemsdata.",
+      "ogTitle": "Contact Bitcoin Quay — CU/CDFI updates and GitHub contributions",
+      "description": "Reach Bitcoin Quay by email for Credit Union and CDFI release updates or institutional briefings. Open-source contributions happen on GitHub. No form storage or member data.",
       "keywords": [
         "Credit Union Bitcoin releaseuppdateringar",
         "CDFI Bitcoin pilotuppdateringar",
-        "Bitcoin Quay-bidragsinbjudan",
+        "Bitcoin Quay GitHub contribute",
         "institutionell Bitcoin-briefing",
         "Bitcoin Quay-kontakt"
       ],
@@ -246,9 +246,9 @@ export const svDictionary: SiteDictionary = {
     },
     "contribute": {
       "kicker": "Gå med i Cause",
-      "heading": "Endast inbjudan i Pre-Alpha. Offentlig öppen källkod på Alpha.",
-      "body": "Bitcoin Quay är ett uppdrag med öppen källkod, inte en sluten startup. Under Pre-Alpha behåller vi aktiv åtkomst för bidragsgivare endast inbjudan medan vi låser den första kreditföreningskontrollprofilen med livetestare. Efter vår Alpha-release öppnas hela projektet offentligt under MIT-licensen för alla att inspektera, dela och bygga vidare på.",
-      "ctaInviteLabel": "Begär en Pre-Alpha-inbjudan",
+      "heading": "Public MIT repository. Contributions welcome.",
+      "body": "Bitcoin Quay is an open-source mission under the MIT license. The full tree—including the Quay compliance crate, the enclosed lab mint, and this site—is on GitHub. Credit-union profiles are still hardening with live testers; read CONTRIBUTING.md before you open a pull request.",
+      "ctaInviteLabel": "View on GitHub",
       "ctaProjectLabel": "Se hur projektet är organiserat"
     }
   },
@@ -296,24 +296,24 @@ export const svDictionary: SiteDictionary = {
     "tableDetails": "Vad som bor där",
     "upstreamNote": "Uppströmsregel: Quay slår samman uppströms BLVM-releasetaggar och släpper lokala vägöverstyrningar så att lådor bygger rent från crates.io. Vi trycker aldrig tillbaka gaffelkod till BTCDecoded fjärrkontroller.",
     "contributeKicker": "Tillgång för bidragsgivare",
-    "contributeTitle": "Endast inbjudan i Pre-Alpha. Offentlig öppen källkod på Alpha.",
-    "contributeBody": "Just nu arbetar vi i en Pre-Alpha som endast är inbjudna, medan testare av kreditföreningar granskar den första profilen. Vid Alpha-släppet öppnar hela projektet för offentliga MIT-bidrag.",
-    "contributeAreasHeading": "Bra första områden när Alpha öppnar (eller under Pre-Alpha)",
+    "contributeTitle": "Public MIT repository. Contributions welcome.",
+    "contributeBody": "The full Bitcoin Quay tree is on GitHub under the MIT license. Live credit union testers are still hardening the first profile—read CONTRIBUTING.md and run quay/ tests before opening a pull request.",
+    "contributeAreasHeading": "Good first contribution areas",
     "contributeAreas": [
       "Rostkärna och tester (kaj/): förstärkning av dubbelkontrollinvarianter, bevisexportkontroller och avslagstester.",
       "Branschprofiler (kaj/profiler/): utarbetande av rena TOML-övergångsställen för ideella organisationer, utbildning, MSB, bank, sjukvård, energi, civilregering och militär.",
       "SDK och arbetsflödesverktyg: skrivskyddade examinatorer, godkända kontaktadaptrar och operatörs-UX.",
       "Enkeltspråkig dokumentation: översätter regulatoriska kriterier till tydliga, testbara tekniska guider."
     ],
-    "contributeInviteCta": "Begär en Pre-Alpha-inbjudan",
+    "contributeInviteCta": "View on GitHub",
     "contributeBreakdownCta": "Läs hela den tekniska uppdelningen",
     "contributeEcosystemCta": "Browse ecosystem listings",
     "securityHeading": "Säkerhetsrapportering",
-    "securityBodyBeforeContact": "Rapportera sårbarheter i Quay-författad kod (kaj/ eller webbplats/) privat till Bitcoin Quay-underhållarna via GitHubs privata sårbarhetsrapportering eller vår",
+    "securityBodyBeforeContact": "Report vulnerabilities in Quay-authored code (quay/, mint/, or website/) privately via GitHub private vulnerability reporting or our",
     "securityBodyAfterContact": "Consensus-, P2P- eller nodbuggar i uppströms BLVM hör direkt till",
     "securityCommonsLink": "Bitcoin Commons säkerhet",
     "faqHeading": "Frågor om open source-projektet",
-    "faqIntro": "Hur Bitcoin Quay förblir i linje med uppströms Bitcoin Commons och hur Pre-Alpha-bidragsgivare kan engagera sig.",
+    "faqIntro": "How Bitcoin Quay stays aligned with upstream Bitcoin Commons and how to contribute on GitHub.",
     "breadcrumbCurrent": "Projektet"
   },
   "breakdownPage": {
@@ -381,8 +381,8 @@ export const svDictionary: SiteDictionary = {
     "faqHeading": "Tekniska frågor och styrning",
     "faqIntro": "Raka svar på hur uppdelningen av Node, Profiler och SDK fungerar i praktiken.",
     "calloutTitle": "Vill du hjälpa till att bygga detta – eller testa det på din institution?",
-    "calloutBody": "Gå med i inbjudningslistan för Pre-Alpha-bidragsgivare eller registrera dig för uppdateringar av Credit Union och CDFI.",
-    "calloutInviteCta": "Begär pre-alfa-bidragsinbjudan",
+    "calloutBody": "Contribute on GitHub or sign up for Credit Union and CDFI release updates.",
+    "calloutInviteCta": "View on GitHub",
     "calloutCuCta": "Uppdateringar av verkställande CU / CDFI",
     "calloutProjectCta": "Utforska projektet",
     "breadcrumbCurrent": "Fullständig uppdelning",
@@ -411,7 +411,8 @@ export const svDictionary: SiteDictionary = {
     "breadcrumbCurrent": "Ecosystem",
     "emptyState": "No public listings yet — check back after Alpha.",
     "faqHeading": "Ecosystem & integration questions",
-    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead."
+    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead.",
+    "listingsEnglishOnly": "Directory entries below are in English; other site chrome is translated."
   },
   "contactPage": {
     "kicker": "Kontakta",
@@ -420,9 +421,9 @@ export const svDictionary: SiteDictionary = {
     "cuCardTitle": "Chefer för Credit Union & CDFI",
     "cuCardBody": "Få releaseuppdateringar när vi testar och förstärker vår första institutionella profil.",
     "cuCardCta": "Begär releaseuppdateringar",
-    "contributorCardTitle": "Pre-Alpha-bidragsgivare",
-    "contributorCardBody": "Be om en inbjudan till pre-alpha-förrådet innan public Alpha öppnas.",
-    "contributorCardCta": "Begär inbjudan till bidragsgivare",
+    "contributorCardTitle": "Contributors",
+    "contributorCardBody": "Open pull requests on the public MIT repository or email if you want to discuss a control-design change before you start.",
+    "contributorCardCta": "View repository on GitHub",
     "generalCardTitle": "Information och allmänna frågor",
     "generalCardBody": "Frågor om vår färdplan med öppen källkod, branschövergångar eller gaffelpolicy.",
     "generalCardCta": "Maila teamet",
@@ -730,6 +731,11 @@ export const svDictionary: SiteDictionary = {
       "details": "Börjar med `credit-union.toml` och `soc-crosswalk.toml`. Varje profil definierar tillåtna kopplingar, maskeringsregler och granskningskriterier."
     },
     {
+      "path": "mint/",
+      "role": "Enclosed lab mint (regtest/signet only)",
+      "details": "The only directory allowed to hold keys. Cashu CDK mint, vault gate, and lab scenarios. Configuration refuses mainnet."
+    },
+    {
       "path": "website/",
       "role": "Offentligt uppdragswebbplats (Next.js)",
       "details": "Denna webbplats (`bitcoinquay.com`). Statisk vänlig, noll medlemsdata, noll inloggningsuppgifter."
@@ -774,7 +780,7 @@ export const svDictionary: SiteDictionary = {
       },
       {
         "question": "Hur kan utvecklare eller efterlevnadsgranskare bidra just nu?",
-        "answer": "Under Pre-Alpha är aktivt förvarssamarbete enbart inbjudande medan live kreditföreningstestare hårdnar den första profilen. Bidragsgivare kan skicka e-post för att begära en Pre-Alpha-inbjudan, och hela projektet öppnas offentligt under MIT-licensen när Alpha släpps."
+        "answer": "Clone https://github.com/gilrobertsiii/Bitcoin_Quay (MIT license), read CONTRIBUTING.md, and open pull requests against main. Start with quay/ tests (`cargo test --manifest-path quay/Cargo.toml`) or docs. Credit-union profiles are still maturing with live testers—expect review on control-design changes."
       },
       {
         "question": "Var ska säkerhetsbrister rapporteras?",

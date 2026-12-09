@@ -23,7 +23,7 @@ export const nlDictionary: SiteDictionary = {
       "breakdown": "Uitsplitsing",
       "contact": "Contacteer"
     },
-    "footBrand": "MIT-licentie. Onafhankelijke compliance-vork van BTCDecoded/blvm. Toegang tot pre-Alpha-bijdragers is alleen op uitnodiging; openbare open source bij Alpha.",
+    "footBrand": "MIT License. Independent compliance fork of BTCDecoded/blvm. Public on GitHub — contributions welcome.",
     "footNotice": "Alleen besturingsontwerp. Bitcoin Quay wordt actief ontwikkeld, is niet bedoeld voor productielid- of klantgegevens en is geen SOC-, PCI-, NACHA-, HIPAA-, FERPA-, FedRAMP- of CMMC-certificering.",
     "footLinks": {
       "industries": "Industrieën",
@@ -102,7 +102,7 @@ export const nlDictionary: SiteDictionary = {
       "navLabel": "Project",
       "title": "Het project",
       "ogTitle": "Waarom hoogwaardige Bitcoin-software in de openbaarheid hoort",
-      "description": "Waarom gereguleerde Bitcoin-controles open source zouden moeten zijn, hoe de Bitcoin Quay-repository BTCDecoded/blvm volgt onder de MIT-licentie, en hoe je je kunt aansluiten bij Pre-Alpha vóór de publieke Alpha.",
+      "description": "Why regulated Bitcoin controls should be open source, how the Bitcoin Quay repository tracks BTCDecoded/blvm under the MIT license, and how to contribute on GitHub.",
       "keywords": [
         "open source compliance-software",
         "Roest Bitcoin-nalevingskrat",
@@ -158,12 +158,12 @@ export const nlDictionary: SiteDictionary = {
       "path": "/contact",
       "navLabel": "Contacteer",
       "title": "Contacteer",
-      "ogTitle": "Neem contact op met Bitcoin Quay — CU/CDFI-updates en Pre-Alpha-uitnodigingen",
-      "description": "Bereik Bitcoin Quay per e-mail voor release-updates van Credit Union en CDFI, uitnodigingen voor pre-Alpha-bijdragers of institutionele briefings. Geen formulieropslag of ledengegevens.",
+      "ogTitle": "Contact Bitcoin Quay — CU/CDFI updates and GitHub contributions",
+      "description": "Reach Bitcoin Quay by email for Credit Union and CDFI release updates or institutional briefings. Open-source contributions happen on GitHub. No form storage or member data.",
       "keywords": [
         "Credit Union Bitcoin-release-updates",
         "CDFI Bitcoin-pilot-updates",
-        "Uitnodiging voor Bitcoin Quay-bijdrager",
+        "Bitcoin Quay GitHub contribute",
         "institutionele Bitcoin-briefing",
         "Bitcoin Quay-contactpersoon"
       ],
@@ -246,9 +246,9 @@ export const nlDictionary: SiteDictionary = {
     },
     "contribute": {
       "kicker": "Sluit je aan bij de zaak",
-      "heading": "Alleen op uitnodiging in Pre-Alpha. Openbare open source bij Alpha.",
-      "body": "Bitcoin Quay is een open-sourcemissie, geen gesloten startup. Tijdens Pre-Alpha houden we actieve toegang voor bijdragers alleen op uitnodiging, terwijl we het eerste kredietverenigingscontroleprofiel vergrendelen met live testers. Na onze Alpha-release wordt het volledige project publiekelijk geopend onder de MIT-licentie, zodat iedereen het kan inspecteren, verder ontwikkelen en erop kan voortbouwen.",
-      "ctaInviteLabel": "Vraag een Pre-Alpha-uitnodiging aan",
+      "heading": "Public MIT repository. Contributions welcome.",
+      "body": "Bitcoin Quay is an open-source mission under the MIT license. The full tree—including the Quay compliance crate, the enclosed lab mint, and this site—is on GitHub. Credit-union profiles are still hardening with live testers; read CONTRIBUTING.md before you open a pull request.",
+      "ctaInviteLabel": "View on GitHub",
       "ctaProjectLabel": "Bekijk hoe het project is georganiseerd"
     }
   },
@@ -296,24 +296,24 @@ export const nlDictionary: SiteDictionary = {
     "tableDetails": "Wat leeft daar",
     "upstreamNote": "Upstream-regel: Quay voegt upstream BLVM-releasetags samen en laat lokale padoverschrijvingen vallen, zodat kratten netjes vanuit kratten.io worden opgebouwd. We pushen de forkcode nooit terug naar BTCDecoded-afstandsbedieningen.",
     "contributeKicker": "Toegang voor bijdragers",
-    "contributeTitle": "Alleen op uitnodiging in Pre-Alpha. Openbare open source bij Alpha.",
-    "contributeBody": "Op dit moment werken we in een Pre-Alpha die alleen op uitnodiging toegankelijk is, terwijl live testers van kredietverenigingen het eerste profiel beoordelen. Bij de Alpha-release wordt het volledige project geopend voor publieke MIT-bijdragen.",
-    "contributeAreasHeading": "Goede eerste gebieden zodra Alpha wordt geopend (of tijdens Pre-Alpha)",
+    "contributeTitle": "Public MIT repository. Contributions welcome.",
+    "contributeBody": "The full Bitcoin Quay tree is on GitHub under the MIT license. Live credit union testers are still hardening the first profile—read CONTRIBUTING.md and run quay/ tests before opening a pull request.",
+    "contributeAreasHeading": "Good first contribution areas",
     "contributeAreas": [
       "Rust kernel & tests (kade/): versterking van invarianten met dubbele controle, exportcontroles van bewijsmateriaal en weigeringstests.",
       "Industrieprofielen (kade/profielen/): het opstellen van schone TOML-oversteekplaatsen voor non-profitorganisaties, onderwijs, MSB, bankwezen, gezondheidszorg, energie, civiel bestuur en leger.",
       "SDK- en workflowtools: alleen-lezen examinator-exporteurs, connectoradapters op de toelatingslijst en operator-UX.",
       "Documentatie in duidelijke taal: regelgevingscriteria vertalen in duidelijke, testbare technische handleidingen."
     ],
-    "contributeInviteCta": "Vraag een Pre-Alpha-uitnodiging aan",
+    "contributeInviteCta": "View on GitHub",
     "contributeBreakdownCta": "Lees het volledige technische overzicht",
     "contributeEcosystemCta": "Browse ecosystem listings",
     "securityHeading": "Beveiligingsrapportage",
-    "securityBodyBeforeContact": "Rapporteer kwetsbaarheden in door Quay geschreven code (kade/of website/) privé aan de beheerders van Bitcoin Quay via GitHub private kwetsbaarheidsrapportage of onze",
+    "securityBodyBeforeContact": "Report vulnerabilities in Quay-authored code (quay/, mint/, or website/) privately via GitHub private vulnerability reporting or our",
     "securityBodyAfterContact": "Consensus-, P2P- of knooppuntbugs in upstream BLVM horen er rechtstreeks bij",
     "securityCommonsLink": "Bitcoin Commons-beveiliging",
     "faqHeading": "Vragen over het open-sourceproject",
-    "faqIntro": "Hoe Bitcoin Quay op één lijn blijft met de upstream Bitcoin Commons en hoe Pre-Alpha-bijdragers erbij betrokken kunnen worden.",
+    "faqIntro": "How Bitcoin Quay stays aligned with upstream Bitcoin Commons and how to contribute on GitHub.",
     "breadcrumbCurrent": "Het project"
   },
   "breakdownPage": {
@@ -381,8 +381,8 @@ export const nlDictionary: SiteDictionary = {
     "faqHeading": "Technische en bestuursvragen",
     "faqIntro": "Duidelijke antwoorden over hoe de splitsing van knooppunten, profielen en SDK in de praktijk werkt.",
     "calloutTitle": "Wilt u dit mee helpen bouwen of testen bij uw instelling?",
-    "calloutBody": "Sluit u aan bij de uitnodigingslijst voor Pre-Alpha-bijdragers of meld u aan voor release-updates van Credit Union en CDFI.",
-    "calloutInviteCta": "Vraag een uitnodiging voor een Pre-Alpha-bijdrager aan",
+    "calloutBody": "Contribute on GitHub or sign up for Credit Union and CDFI release updates.",
+    "calloutInviteCta": "View on GitHub",
     "calloutCuCta": "CU / CDFI executive release-updates",
     "calloutProjectCta": "Verken het project",
     "breadcrumbCurrent": "Volledige uitsplitsing",
@@ -411,7 +411,8 @@ export const nlDictionary: SiteDictionary = {
     "breadcrumbCurrent": "Ecosystem",
     "emptyState": "No public listings yet — check back after Alpha.",
     "faqHeading": "Ecosystem & integration questions",
-    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead."
+    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead.",
+    "listingsEnglishOnly": "Directory entries below are in English; other site chrome is translated."
   },
   "contactPage": {
     "kicker": "Contacteer",
@@ -420,9 +421,9 @@ export const nlDictionary: SiteDictionary = {
     "cuCardTitle": "Leidinggevenden van Credit Union en CDFI",
     "cuCardBody": "Ontvang release-updates terwijl we ons eerste institutionele profiel testen en versterken.",
     "cuCardCta": "Vraag release-updates aan",
-    "contributorCardTitle": "Pre-Alpha-bijdragers",
-    "contributorCardBody": "Vraag om een uitnodiging voor de pre-alpha-repository voordat de openbare Alpha wordt geopend.",
-    "contributorCardCta": "Vraag een uitnodiging voor een bijdrager aan",
+    "contributorCardTitle": "Contributors",
+    "contributorCardBody": "Open pull requests on the public MIT repository or email if you want to discuss a control-design change before you start.",
+    "contributorCardCta": "View repository on GitHub",
     "generalCardTitle": "Briefings en algemene vragen",
     "generalCardBody": "Vragen over onze open-source roadmap, oversteekplaatsen in de sector of het fork-beleid.",
     "generalCardCta": "E-mail het team",
@@ -730,6 +731,11 @@ export const nlDictionary: SiteDictionary = {
       "details": "Begint met `credit-union.toml` en `soc-crosswalk.toml`. Elk profiel definieert toegestane connectoren, maskeerregels en auditorcriteria."
     },
     {
+      "path": "mint/",
+      "role": "Enclosed lab mint (regtest/signet only)",
+      "details": "The only directory allowed to hold keys. Cashu CDK mint, vault gate, and lab scenarios. Configuration refuses mainnet."
+    },
+    {
       "path": "website/",
       "role": "Openbare missiesite (Next.js)",
       "details": "Deze site (`bitcoinquay.com`). Statisch-vriendelijk, nul ledengegevens, nul inloggegevens."
@@ -774,7 +780,7 @@ export const nlDictionary: SiteDictionary = {
       },
       {
         "question": "Hoe kunnen ontwikkelaars of compliance-reviewers nu een bijdrage leveren?",
-        "answer": "Tijdens Pre-Alpha is actieve samenwerking tussen repository's alleen op uitnodiging mogelijk, terwijl live testers van kredietverenigingen het eerste profiel versterken. Bijdragers kunnen een e-mail sturen om een ​​Pre-Alpha-uitnodiging aan te vragen, en het volledige project wordt publiekelijk geopend onder de MIT-licentie zodra Alpha wordt uitgebracht."
+        "answer": "Clone https://github.com/gilrobertsiii/Bitcoin_Quay (MIT license), read CONTRIBUTING.md, and open pull requests against main. Start with quay/ tests (`cargo test --manifest-path quay/Cargo.toml`) or docs. Credit-union profiles are still maturing with live testers—expect review on control-design changes."
       },
       {
         "question": "Waar moeten beveiligingsproblemen worden gemeld?",

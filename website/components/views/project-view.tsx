@@ -8,6 +8,7 @@ import {
   buildLocalizedMailtos,
   COMMONS_SECURITY_URL,
   COMMONS_URL,
+  QUAY_REPO_URL,
 } from "@/lib/copy";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
@@ -114,10 +115,14 @@ export function ProjectView({ locale }: ProjectViewProps) {
           ))}
         </ul>
         <div className="cta-row">
-          <MailtoCta
-            href={mailtos.contributeInvite}
-            label={projectPage.contributeInviteCta}
-          />
+          <a
+            className="action"
+            href={QUAY_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {projectPage.contributeInviteCta} ↗
+          </a>
           <Link
             className="action action-secondary"
             href={localizePath("/breakdown", locale)}

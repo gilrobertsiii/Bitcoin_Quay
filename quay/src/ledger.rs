@@ -15,7 +15,7 @@ use crate::types::{
     Role, Shape, Status, Threshold, VerifyReport,
 };
 
-const EVIDENCE_DOMAIN: &str = "quay-evidence-v1";
+const EVIDENCE_DOMAIN: &str = "quay-evidence-v2";
 const OBSERVATION_PREFIXES: &[&str] = &["audit.", "mint.", "vault."];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -54,6 +54,7 @@ struct Genesis<'a> {
     units: &'a BTreeSet<String>,
     alpha_features: &'a BTreeSet<String>,
     thresholds: &'a [Threshold],
+    mining: Option<&'a MiningLimits>,
 }
 
 #[derive(Serialize)]
@@ -72,6 +73,10 @@ struct Hashed<'a> {
     unit: &'a Option<String>,
     amount_minor: &'a Option<u64>,
     subject: &'a Option<String>,
+    network: &'a Option<crate::types::MiningNetwork>,
+    device_class: &'a Option<String>,
+    sink_class: &'a Option<crate::types::SinkClass>,
+    script_pointer: &'a Option<String>,
     prev_hash: &'a str,
 }
 
@@ -244,7 +249,8 @@ impl Ledger {
         event.unit = intent.unit.clone();
         event.amount_minor = intent.amount_minor;
         event.subject = intent.subject.clone();
-        self.push(event);
+        copy_mining_fields(&mut event, &intent);
+        self.push(event)?;
         self.intents.push(intent);
         Ok(id)
     }
@@ -362,7 +368,8 @@ impl Ledger {
         event.unit = intent.unit.clone();
         event.amount_minor = intent.amount_minor;
         event.subject = intent.subject.clone();
-        self.push(event);
+        copy_mining_fields(&mut event, &intent);
+        self.push(event)?;
         self.intents.push(intent);
         Ok(id)
     }
@@ -385,23 +392,10 @@ impl Ledger {
         if intent.maker_id == actor.id {
             return Err(QuayError::SelfApproval);
         }
-        if decision == Decision::Approve
-            && let Some(connector) = intent.connector.as_deref()
-            && is_mining_connector(connector)
-        {
-            let limits = self
-                .mining
-                .as_ref()
-                .ok_or(QuayError::MiningProfileMissing)?;
-            let request = intent_to_request(intent);
-            mining::validate_mining_request(
-                connector,
-                &request,
-                limits,
-                &self.intents,
-                Some(intent_id),
-            )?;
-        }
+        let mining_approve = (decision == Decision::Approve
+            && intent.connector.as_deref().is_some_and(is_mining_connector))
+        .then_some(intent_id);
+        self.validate_stored_intent(intent, &self.intents, mining_approve)?;
         if intent.kind.compliance_decides() && actor.role != Role::Compliance {
             return Err(QuayError::ComplianceDecides(intent.kind));
         }
@@ -421,7 +415,7 @@ impl Ledger {
         };
         self.intents[position].status = status;
         let event = self.intent_event(actor, kind, &self.intents[position], at);
-        self.push(event);
+        self.push(event)?;
         Ok(())
     }
 
@@ -457,7 +451,7 @@ impl Ledger {
         self.intents[position].outcome_ref = outcome_ref.clone();
         let mut event = self.intent_event(actor, kind, &self.intents[position], at);
         event.vendor_decision_id = outcome_ref;
-        self.push(event);
+        self.push(event)?;
         Ok(())
     }
 
@@ -492,10 +486,14 @@ impl Ledger {
             unit: None,
             amount_minor: None,
             subject: None,
+            network: None,
+            device_class: None,
+            sink_class: None,
+            script_pointer: None,
             prev_hash: String::new(),
             hash: String::new(),
         };
-        self.push(event);
+        self.push(event)?;
         Ok(())
     }
 
@@ -517,7 +515,7 @@ impl Ledger {
             if hash_event(event)? != event.hash {
                 return Err(QuayError::Tampered(format!("{at} has the wrong hash")));
             }
-            replay_event(&mut replay, event)
+            replay_event(self, &mut replay, event)
                 .map_err(|why| QuayError::Tampered(format!("{at} {why}")))?;
             prev = event.hash.clone();
         }
@@ -591,20 +589,155 @@ impl Ledger {
             destination: None,
             unit: None,
             amount_minor: None,
-            subject: None,
+            subject: intent.subject.clone(),
+            network: intent.network,
+            device_class: intent.device_class.clone(),
+            sink_class: intent.sink_class,
+            script_pointer: intent.script_pointer.clone(),
             prev_hash: String::new(),
             hash: String::new(),
         }
     }
 
-    fn push(&mut self, mut event: EvidenceEvent) {
+    fn validate_stored_intent(
+        &self,
+        intent: &Intent,
+        intents_for_cap: &[Intent],
+        mining_approve: Option<&str>,
+    ) -> Result<(), QuayError> {
+        if intent.kind.is_prohibited() {
+            return Err(QuayError::ForbiddenAction(intent.kind));
+        }
+        if !self.allowed_kinds.contains(&intent.kind) {
+            return Err(QuayError::KindNotAllowed(intent.kind));
+        }
+        if let Some(feature) = intent.kind.alpha_feature()
+            && !self.alpha_features.contains(feature)
+        {
+            return Err(QuayError::AlphaFeatureDisabled(feature));
+        }
+
+        let connector = intent
+            .connector
+            .as_deref()
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+            .ok_or(QuayError::MissingConnector)?
+            .to_string();
+        if crate::future::is_refused_swap_connector(&connector) {
+            return Err(QuayError::UnknownConnector(connector));
+        }
+        if !self.connectors.contains(&connector) {
+            return Err(QuayError::UnknownConnector(connector.clone()));
+        }
+        require_alpha_for_connector(&self.alpha_features, &connector)?;
+        let vendor_decision_id = normalized(intent.vendor_decision_id.as_deref());
+        if self.require_vendor_decision_id && vendor_decision_id.is_none() {
+            return Err(QuayError::MissingVendorDecisionId);
+        }
+
+        if intent.kind == ActionKind::Integration {
+            crate::future::validate_byow_integration_request(
+                &connector,
+                vendor_decision_id.as_deref(),
+            )?;
+            let request = intent_to_request(intent);
+            if is_mining_connector(&connector) {
+                let limits = self
+                    .mining
+                    .as_ref()
+                    .ok_or(QuayError::MiningProfileMissing)?;
+                mining::validate_mining_request(
+                    &connector,
+                    &request,
+                    limits,
+                    intents_for_cap,
+                    mining_approve,
+                )?;
+            }
+            if is_mempool_overlay_connector(&connector) {
+                mempool::validate_mempool_request(&connector, &request)?;
+            }
+            if intent.destination.is_some()
+                || intent.unit.is_some()
+                || intent.amount_minor.is_some()
+                || intent.subject.is_some()
+            {
+                return Err(QuayError::UnexpectedField {
+                    kind: ActionKind::Integration,
+                    field: "destination",
+                });
+            }
+            return Ok(());
+        }
+
+        let destination = normalized(intent.destination.as_deref());
+        let unit = normalized(intent.unit.as_deref());
+        let subject = normalized(intent.subject.as_deref());
+        let amount_minor = intent.amount_minor;
+        let (needs_destination, needs_unit, needs_amount, needs_subject) = match intent.kind.shape()
+        {
+            Shape::Bare => (false, false, false, false),
+            Shape::Move => (true, true, true, false),
+            Shape::Unit => (false, true, false, false),
+            Shape::Release => (false, true, true, true),
+            Shape::Target => (false, true, true, false),
+        };
+        check_field(
+            intent.kind,
+            "destination",
+            needs_destination,
+            destination.is_some(),
+        )?;
+        check_field(intent.kind, "unit", needs_unit, unit.is_some())?;
+        check_field(
+            intent.kind,
+            "amount_minor",
+            needs_amount,
+            amount_minor.is_some(),
+        )?;
+        check_field(intent.kind, "subject", needs_subject, subject.is_some())?;
+        if let Some(name) = destination.as_deref() {
+            if !self.destinations.contains(name) {
+                return Err(QuayError::UnknownDestination(name.to_string()));
+            }
+            require_alpha_for_destination(&self.alpha_features, name)?;
+        }
+        if let Some(name) = unit.as_deref()
+            && !self.units.contains(name)
+        {
+            return Err(QuayError::UnknownUnit(name.to_string()));
+        }
+        if amount_minor == Some(0) {
+            return Err(QuayError::InvalidAmount);
+        }
+        if let Some(value) = subject.as_deref()
+            && !is_subject(value)
+        {
+            return Err(QuayError::InvalidSubject(value.to_string()));
+        }
+        if intent.network.is_some()
+            || intent.device_class.is_some()
+            || intent.sink_class.is_some()
+            || intent.script_pointer.is_some()
+        {
+            return Err(QuayError::UnexpectedField {
+                kind: intent.kind,
+                field: "network",
+            });
+        }
+        Ok(())
+    }
+
+    fn push(&mut self, mut event: EvidenceEvent) -> Result<(), QuayError> {
         event.seq = u64::try_from(self.evidence.len()).unwrap_or(u64::MAX) + 1;
         event.prev_hash = match self.evidence.last() {
             Some(last) => last.hash.clone(),
-            None => self.genesis_hash().unwrap_or_default(),
+            None => self.genesis_hash()?,
         };
-        event.hash = hash_event(&event).unwrap_or_default();
+        event.hash = hash_event(&event)?;
         self.evidence.push(event);
+        Ok(())
     }
 
     fn genesis_hash(&self) -> Result<String, QuayError> {
@@ -619,6 +752,7 @@ impl Ledger {
             units: &self.units,
             alpha_features: &self.alpha_features,
             thresholds: &self.thresholds,
+            mining: self.mining.as_ref(),
         };
         let bytes =
             serde_json::to_vec(&genesis).map_err(|err| QuayError::Ledger(err.to_string()))?;
@@ -642,13 +776,28 @@ fn hash_event(event: &EvidenceEvent) -> Result<String, QuayError> {
         unit: &event.unit,
         amount_minor: &event.amount_minor,
         subject: &event.subject,
+        network: &event.network,
+        device_class: &event.device_class,
+        sink_class: &event.sink_class,
+        script_pointer: &event.script_pointer,
         prev_hash: &event.prev_hash,
     };
     let bytes = serde_json::to_vec(&hashed).map_err(|err| QuayError::Ledger(err.to_string()))?;
     Ok(sha256_hex(&bytes))
 }
 
-fn replay_event(replay: &mut Vec<Intent>, event: &EvidenceEvent) -> Result<(), String> {
+fn copy_mining_fields(event: &mut EvidenceEvent, intent: &Intent) {
+    event.network = intent.network;
+    event.device_class = intent.device_class.clone();
+    event.sink_class = intent.sink_class;
+    event.script_pointer = intent.script_pointer.clone();
+}
+
+fn replay_event(
+    ledger: &Ledger,
+    replay: &mut Vec<Intent>,
+    event: &EvidenceEvent,
+) -> Result<(), String> {
     let find = |replay: &[Intent]| -> Result<usize, String> {
         replay
             .iter()
@@ -664,7 +813,7 @@ fn replay_event(replay: &mut Vec<Intent>, event: &EvidenceEvent) -> Result<(), S
                 return Err(format!("creates `{}` twice", event.intent_id));
             }
             let kind = event.action.ok_or("has no action")?;
-            replay.push(Intent {
+            let intent = Intent {
                 id: event.intent_id.clone(),
                 maker_id: event.actor_id.clone(),
                 kind,
@@ -676,27 +825,48 @@ fn replay_event(replay: &mut Vec<Intent>, event: &EvidenceEvent) -> Result<(), S
                 amount_minor: event.amount_minor,
                 subject: event.subject.clone(),
                 outcome_ref: None,
-                network: None,
-                device_class: None,
-                sink_class: None,
-                script_pointer: None,
-            });
+                network: event.network,
+                device_class: event.device_class.clone(),
+                sink_class: event.sink_class,
+                script_pointer: event.script_pointer.clone(),
+            };
+            ledger
+                .validate_stored_intent(&intent, replay, None)
+                .map_err(|err| err.to_string())?;
+            replay.push(intent);
         }
         "intent.approved" | "intent.rejected" => {
             let position = find(replay)?;
+            {
+                let intent = &replay[position];
+                if intent.status != Status::Pending {
+                    return Err("decides an intent that was not pending".to_string());
+                }
+                if !event.role.can_decide() {
+                    return Err(format!("was decided by the {} role", event.role));
+                }
+                if event.actor_id == intent.maker_id {
+                    return Err("was decided by its maker".to_string());
+                }
+                if intent.kind.compliance_decides() && event.role != Role::Compliance {
+                    return Err("needed a Compliance decision".to_string());
+                }
+                if event.kind == "intent.approved"
+                    && intent
+                        .connector
+                        .as_deref()
+                        .is_some_and(is_mint_explorer_connector)
+                    && event.role != Role::Compliance
+                {
+                    return Err("mint explorer needed a Compliance decision".to_string());
+                }
+                if event.kind == "intent.approved" {
+                    ledger
+                        .validate_stored_intent(intent, replay, Some(&event.intent_id))
+                        .map_err(|err| err.to_string())?;
+                }
+            }
             let intent = &mut replay[position];
-            if intent.status != Status::Pending {
-                return Err("decides an intent that was not pending".to_string());
-            }
-            if !event.role.can_decide() {
-                return Err(format!("was decided by the {} role", event.role));
-            }
-            if event.actor_id == intent.maker_id {
-                return Err("was decided by its maker".to_string());
-            }
-            if intent.kind.compliance_decides() && event.role != Role::Compliance {
-                return Err("needed a Compliance decision".to_string());
-            }
             intent.status = if event.kind == "intent.approved" {
                 Status::Approved
             } else {
@@ -839,7 +1009,9 @@ where
     S: AsRef<str>,
 {
     let path = ledger_path("export", args)?;
-    Ledger::load(path)?.export_evidence_json()
+    let ledger = Ledger::load(path)?;
+    ledger.verify()?;
+    ledger.export_evidence_json()
 }
 
 /// `quay verify --ledger <ledger.json>`

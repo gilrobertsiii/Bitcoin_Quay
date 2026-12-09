@@ -38,7 +38,7 @@ export const enDictionary: SiteDictionary = {
       contact: "Contact",
     },
     footBrand:
-      "MIT License. Independent compliance fork of BTCDecoded/blvm. Pre-Alpha contributor access is invite-only; public open source at Alpha.",
+      "MIT License. Independent compliance fork of BTCDecoded/blvm. Public on GitHub — contributions welcome.",
     footNotice: NON_CERTIFICATION_NOTICE,
     footLinks: {
       industries: "Industries",
@@ -121,7 +121,7 @@ export const enDictionary: SiteDictionary = {
       title: "The Project",
       ogTitle: "Why high-compliance Bitcoin software belongs in the open",
       description:
-        "Why regulated Bitcoin controls should be open source, how the Bitcoin Quay repository tracks BTCDecoded/blvm under the MIT license, and how to join Pre-Alpha ahead of public Alpha.",
+        "Why regulated Bitcoin controls should be open source, how the Bitcoin Quay repository tracks BTCDecoded/blvm under the MIT license, and how to contribute on GitHub.",
       keywords: [
         "open-source compliance software",
         "Rust Bitcoin compliance crate",
@@ -179,13 +179,13 @@ export const enDictionary: SiteDictionary = {
       path: "/contact",
       navLabel: "Contact",
       title: "Contact",
-      ogTitle: "Contact Bitcoin Quay — CU/CDFI updates and Pre-Alpha invites",
+      ogTitle: "Contact Bitcoin Quay — CU/CDFI updates and GitHub contributions",
       description:
-        "Reach Bitcoin Quay by email for Credit Union and CDFI release updates, Pre-Alpha contributor invites, or institutional briefings. No form storage or member data.",
+        "Reach Bitcoin Quay by email for Credit Union and CDFI release updates or institutional briefings. Open-source contributions happen on GitHub. No form storage or member data.",
       keywords: [
         "Credit Union Bitcoin release updates",
         "CDFI Bitcoin pilot updates",
-        "Bitcoin Quay contributor invite",
+        "Bitcoin Quay GitHub contribute",
         "institutional Bitcoin briefing",
         "Bitcoin Quay contact",
       ],
@@ -306,28 +306,28 @@ export const enDictionary: SiteDictionary = {
     upstreamNote:
       "Upstream rule: Quay merges upstream BLVM release tags and drops local path overrides so crates build cleanly from crates.io. We never push fork code back to BTCDecoded remotes.",
     contributeKicker: "Contributor Access",
-    contributeTitle: "Invite-only in Pre-Alpha. Public open source at Alpha.",
+    contributeTitle: "Public MIT repository. Contributions welcome.",
     contributeBody:
-      "Right now we are working in an invite-only Pre-Alpha while live credit union testers review the first profile. At Alpha release, the full project opens for public MIT contributions.",
-    contributeAreasHeading: "Good first areas once Alpha opens (or during Pre-Alpha)",
+      "The full Bitcoin Quay tree is on GitHub under the MIT license. Live credit union testers are still hardening the first profile—read CONTRIBUTING.md and run quay/ tests before opening a pull request.",
+    contributeAreasHeading: "Good first contribution areas",
     contributeAreas: [
       "Rust kernel & tests (quay/): strengthening dual-control invariants, evidence export checks, and refusal tests.",
       "Industry profiles (quay/profiles/): drafting clean TOML crosswalks for Nonprofits, Education, MSB, Banking, Healthcare, Energy, Civil Gov, and Military.",
       "SDK & workflow tools: read-only examiner exporters, allowlisted connector adapters, and operator UX.",
       "Plain-language documentation: translating regulatory criteria into clear, testable engineering guides.",
     ],
-    contributeInviteCta: "Request a Pre-Alpha invite",
+    contributeInviteCta: "View on GitHub",
     contributeBreakdownCta: "Read the full technical breakdown",
     contributeEcosystemCta: "Browse ecosystem listings",
     securityHeading: "Security reporting",
     securityBodyBeforeContact:
-      "Report vulnerabilities in Quay-authored code (quay/ or website/) privately to the Bitcoin Quay maintainers via GitHub private vulnerability reporting or our",
+      "Report vulnerabilities in Quay-authored code (quay/, mint/, or website/) privately via GitHub private vulnerability reporting or our",
     securityBodyAfterContact:
       "Consensus, P2P, or node bugs in upstream BLVM belong directly with",
     securityCommonsLink: "Bitcoin Commons Security",
     faqHeading: "Questions about the open-source project",
     faqIntro:
-      "How Bitcoin Quay stays aligned with upstream Bitcoin Commons and how Pre-Alpha contributors can get involved.",
+      "How Bitcoin Quay stays aligned with upstream Bitcoin Commons and how to contribute on GitHub.",
     breadcrumbCurrent: "The Project",
   },
   breakdownPage: {
@@ -411,8 +411,8 @@ export const enDictionary: SiteDictionary = {
       "Straight answers on how the Node, Profiles, and SDK split works in practice.",
     calloutTitle: "Want to help build this—or test it at your institution?",
     calloutBody:
-      "Join the Pre-Alpha contributor invite list or sign up for Credit Union and CDFI release updates.",
-    calloutInviteCta: "Request Pre-Alpha contributor invite",
+      "Contribute on GitHub or sign up for Credit Union and CDFI release updates.",
+    calloutInviteCta: "View on GitHub",
     calloutCuCta: "CU / CDFI executive release updates",
     calloutProjectCta: "Explore the project",
     breadcrumbCurrent: "Full Breakdown",
@@ -446,6 +446,8 @@ export const enDictionary: SiteDictionary = {
     faqHeading: "Ecosystem & integration questions",
     faqIntro:
       "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead.",
+    listingsEnglishOnly:
+      "Directory entries below are in English; other site chrome is translated.",
   },
   contactPage: {
     kicker: "Contact",
@@ -456,10 +458,10 @@ export const enDictionary: SiteDictionary = {
     cuCardBody:
       "Get release updates as we test and harden our first institutional profile.",
     cuCardCta: "Request release updates",
-    contributorCardTitle: "Pre-Alpha contributors",
+    contributorCardTitle: "Contributors",
     contributorCardBody:
-      "Ask for an invite to the pre-alpha repository before public Alpha opens.",
-    contributorCardCta: "Request contributor invite",
+      "Open pull requests on the public MIT repository or email if you want to discuss a control-design change before you start.",
+    contributorCardCta: "View repository on GitHub",
     generalCardTitle: "Briefings & general questions",
     generalCardBody:
       "Questions about our open-source roadmap, industry crosswalks, or fork policy.",

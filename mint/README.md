@@ -139,6 +139,14 @@ This starts BLVM with [`lab/blvm-regtest.toml`](lab/blvm-regtest.toml) and check
 
 [docs/SPIKES.md](docs/SPIKES.md) records what does not work on BLVM yet. LDK channel funding is not mined, and BDK does not start.
 
+## Lab threat model (read before signet deploy)
+
+- **Mainnet** cannot be selected in configuration; startup also checks the node's reported chain.
+- **On-chain vault and till** outflows require approved Quay intents, named destinations, and (for vault spends) the co-signer gate.
+- **Lightning desk tokens** can pay arbitrary BOLT11 invoices under the profile's per-operation threshold without a separate Quay intent today. Treat `lightning-ops` Bearer tokens like hot-wallet keys. Dual-control for Lightning outflows is planned follow-up work.
+- **`X-Quay-Operation-Id`** is syntactically validated but not yet cross-checked against the core bank in every path.
+- **Inbound settlement** (`inbound-settlement`) is lab scaffolding: screening records a vendor id but does not clear credits until a real sanctions integration is wired.
+
 ## Running the binaries
 
 The binaries are `quay-mintd`, `vault-gate`, `mint-auditor`, and `quay-lab`. Example configs are in [`lab/regtest/`](lab/regtest/) and [`lab/signet/`](lab/signet/).

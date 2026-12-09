@@ -286,6 +286,22 @@ impl MintdConfig {
         if !self.desks.iter().any(|desk| desk.treasury) {
             return Err(invalid("one desk must be marked treasury = true"));
         }
+        for (label, hash) in [
+            (
+                "admin_token_sha256",
+                self.enclosure.admin_token_sha256.as_str(),
+            ),
+            (
+                "auditor_token_sha256",
+                self.enclosure.auditor_token_sha256.as_str(),
+            ),
+        ] {
+            if !token_hashes.insert(hash) {
+                return Err(ConfigError::Invalid(format!(
+                    "enclosure.{label} must differ from every desk token and from the other enclosure token hash"
+                )));
+            }
+        }
 
         if self.mint.units.is_empty() {
             return Err(invalid("mint.units is empty"));

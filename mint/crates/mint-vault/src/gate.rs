@@ -326,8 +326,12 @@ impl VaultGate {
         let tmp = self.pending_path.with_extension("tmp");
         let text = serde_json::to_string_pretty(pending)
             .map_err(|err| GateError::Store(err.to_string()))?;
-        std::fs::write(&tmp, text).map_err(|err| GateError::Store(err.to_string()))?;
-        std::fs::rename(&tmp, &self.pending_path).map_err(|err| GateError::Store(err.to_string()))
+        mint_core::write_secret_file(&tmp, text.as_bytes())
+            .map_err(|err| GateError::Store(err.to_string()))?;
+        std::fs::rename(&tmp, &self.pending_path)
+            .map_err(|err| GateError::Store(err.to_string()))?;
+        mint_core::restrict_secret_path(&self.pending_path)
+            .map_err(|err| GateError::Store(err.to_string()))
     }
 
     pub fn network(&self) -> LabNetwork {

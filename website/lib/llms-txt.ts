@@ -3,6 +3,8 @@ import {
   COMMONS_URL,
   CONTACT_EMAIL,
   MIT_LICENSE_URL,
+  QUAY_REPO_URL,
+  QUAY_SECURITY_ADVISORY_URL,
   SITE_DATE_MODIFIED,
   SITE_NAME,
   SITE_URL,
@@ -61,8 +63,10 @@ ${dict.description}
 - Locale: ${dict.locale}
 - ${dict.llms.quayLexiconLine}
 - License: MIT (${MIT_LICENSE_URL})
+- Source repository: ${QUAY_REPO_URL}
 - Upstream foundation: ${UPSTREAM_REPO_URL} (${COMMONS_URL})
 - Contact: ${CONTACT_EMAIL}
+- Security advisories: ${QUAY_SECURITY_ADVISORY_URL}
 - Last updated: ${SITE_DATE_MODIFIED}
 
 ## ${dict.llms.missionHeading}

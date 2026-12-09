@@ -414,6 +414,14 @@ pub struct EvidenceEvent {
     pub amount_minor: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subject: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub network: Option<MiningNetwork>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device_class: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sink_class: Option<SinkClass>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub script_pointer: Option<String>,
     #[serde(default)]
     pub prev_hash: String,
     #[serde(default)]

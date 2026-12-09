@@ -12,6 +12,7 @@ pub mod ledger_store;
 pub mod names;
 pub mod network;
 pub mod pqsb;
+pub mod secrets;
 pub mod tokens;
 
 pub use alpha::{AlphaError, AlphaLock, AlphaLocks, AlphaStatus};
@@ -33,6 +34,7 @@ pub use pqsb::{
     DEFAULT_LEVEL, PqsbLayout, PqsbLock, PqsbLockIndex, PqsbSpendCheck, check_pqsb_spend,
     lock_from_hash, pays_pqsb,
 };
+pub use secrets::{restrict_secret_path, write_secret_file};
 
 /// The connector names the mint's doors answer to in a Quay profile.
 pub mod connectors {

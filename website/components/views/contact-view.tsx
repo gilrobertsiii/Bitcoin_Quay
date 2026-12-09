@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { MailtoCta } from "@/components/mailto-cta";
-import { buildLocalizedMailtos, CONTACT_EMAIL } from "@/lib/copy";
+import { buildLocalizedMailtos, CONTACT_EMAIL, QUAY_REPO_URL } from "@/lib/copy";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { localizePath } from "@/lib/i18n/paths";
@@ -49,10 +49,14 @@ export function ContactView({ locale }: ContactViewProps) {
         <article className="card">
           <h3>{contactPage.contributorCardTitle}</h3>
           <p>{contactPage.contributorCardBody}</p>
-          <MailtoCta
-            href={mailtos.contributeInvite}
-            label={contactPage.contributorCardCta}
-          />
+          <a
+            className="action"
+            href={QUAY_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {contactPage.contributorCardCta} ↗
+          </a>
         </article>
 
         <article className="card">

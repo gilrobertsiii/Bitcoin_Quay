@@ -71,7 +71,8 @@ fn paying_vins_and_utxo_veto_require_vendor_id() {
     let gate = UtxoVetoGate;
     assert!(gate.allow_credit(&vins, None).is_err());
     assert!(
-        gate.allow_credit(&vins, Some("vd-sanctions-1"))
+        !gate
+            .allow_credit(&vins, Some("vd-sanctions-1"))
             .expect("ok")
             .allowed
     );
@@ -88,6 +89,10 @@ fn channel_gate_force_close_after_funding() {
     ));
     assert!(matches!(
         gate.evaluate_funding(10_000, &vins, None, true),
+        ChannelFundingDecision::Reject { .. }
+    ));
+    assert!(matches!(
+        gate.evaluate_funding(10_000, &vins, None, false),
         ChannelFundingDecision::Reject { .. }
     ));
 }

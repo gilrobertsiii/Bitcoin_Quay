@@ -23,7 +23,7 @@ export const itDictionary: SiteDictionary = {
       "breakdown": "Guasto",
       "contact": "Contatto"
     },
-    "footBrand": "Licenza del MIT. Fork di conformità indipendente di BTCDecoded/blvm. L'accesso dei contributori alla versione pre-Alpha è solo su invito; open source pubblico su Alpha.",
+    "footBrand": "MIT License. Independent compliance fork of BTCDecoded/blvm. Public on GitHub — contributions welcome.",
     "footNotice": "Solo progettazione del controllo. Bitcoin Quay è in fase di sviluppo attivo, non è destinato ai dati dei membri della produzione o dei clienti e non è una certificazione SOC, PCI, NACHA, HIPAA, FERPA, FedRAMP o CMMC.",
     "footLinks": {
       "industries": "Industrie",
@@ -102,7 +102,7 @@ export const itDictionary: SiteDictionary = {
       "navLabel": "Project",
       "title": "Il progetto",
       "ogTitle": "Perché il software Bitcoin ad alta conformità deve essere scoperto",
-      "description": "Perché i controlli Bitcoin regolamentati dovrebbero essere open source, in che modo il repository Bitcoin Quay tiene traccia di BTCDecoded/blvm sotto la licenza MIT e come unirsi a Pre-Alpha prima dell'Alpha pubblica.",
+      "description": "Why regulated Bitcoin controls should be open source, how the Bitcoin Quay repository tracks BTCDecoded/blvm under the MIT license, and how to contribute on GitHub.",
       "keywords": [
         "software di conformità open source",
         "Cassa di conformità Rust Bitcoin",
@@ -158,12 +158,12 @@ export const itDictionary: SiteDictionary = {
       "path": "/contact",
       "navLabel": "Contatto",
       "title": "Contatto",
-      "ogTitle": "Contatta Bitcoin Quay: aggiornamenti CU/CDFI e inviti Pre-Alpha",
-      "description": "Raggiungi Bitcoin Quay via e-mail per aggiornamenti sulle versioni di Credit Union e CDFI, inviti ai contributori Pre-Alpha o briefing istituzionali. Nessuna memorizzazione di moduli o dati dei membri.",
+      "ogTitle": "Contact Bitcoin Quay — CU/CDFI updates and GitHub contributions",
+      "description": "Reach Bitcoin Quay by email for Credit Union and CDFI release updates or institutional briefings. Open-source contributions happen on GitHub. No form storage or member data.",
       "keywords": [
         "Aggiornamenti sul rilascio di Credit Union Bitcoin",
         "Aggiornamenti pilota CDFI Bitcoin",
-        "Invito a collaborare con Bitcoin Quay",
+        "Bitcoin Quay GitHub contribute",
         "briefing istituzionale su Bitcoin",
         "Contatto Bitcoin Quay"
       ],
@@ -246,9 +246,9 @@ export const itDictionary: SiteDictionary = {
     },
     "contribute": {
       "kicker": "Unisciti alla causa",
-      "heading": "Solo su invito in Pre-Alpha. Open source pubblico su Alpha.",
-      "body": "Bitcoin Quay è una missione open source, non una startup chiusa. Durante la fase Pre-Alpha manteniamo attivo l'accesso dei contributori solo su invito mentre blocchiamo il primo profilo di controllo della cooperativa di credito con tester dal vivo. Al momento del rilascio Alpha, il progetto completo viene aperto pubblicamente sotto la licenza MIT affinché chiunque possa ispezionarlo, eseguirne il fork e svilupparlo.",
-      "ctaInviteLabel": "Richiedi un invito pre-alpha",
+      "heading": "Public MIT repository. Contributions welcome.",
+      "body": "Bitcoin Quay is an open-source mission under the MIT license. The full tree—including the Quay compliance crate, the enclosed lab mint, and this site—is on GitHub. Credit-union profiles are still hardening with live testers; read CONTRIBUTING.md before you open a pull request.",
+      "ctaInviteLabel": "View on GitHub",
       "ctaProjectLabel": "Guarda come è organizzato il progetto"
     }
   },
@@ -296,24 +296,24 @@ export const itDictionary: SiteDictionary = {
     "tableDetails": "Ciò che vive lì",
     "upstreamNote": "Regola upstream: Quay unisce i tag di rilascio BLVM upstream ed elimina le sovrascritture del percorso locale in modo che i crate vengano creati in modo pulito da crates.io. Non reinviamo mai il codice fork ai telecomandi BTCDecoded.",
     "contributeKicker": "Accesso collaboratore",
-    "contributeTitle": "Solo su invito in Pre-Alpha. Open source pubblico su Alpha.",
-    "contributeBody": "In questo momento stiamo lavorando in una fase Pre-Alpha solo su invito mentre i tester delle cooperative di credito dal vivo esaminano il primo profilo. Al momento del rilascio Alpha, l'intero progetto sarà aperto ai contributi pubblici del MIT.",
-    "contributeAreasHeading": "Buone le prime aree una volta aperta l'Alpha (o durante la Pre-Alpha)",
+    "contributeTitle": "Public MIT repository. Contributions welcome.",
+    "contributeBody": "The full Bitcoin Quay tree is on GitHub under the MIT license. Live credit union testers are still hardening the first profile—read CONTRIBUTING.md and run quay/ tests before opening a pull request.",
+    "contributeAreasHeading": "Good first contribution areas",
     "contributeAreas": [
       "Rust kernel e test (quay/): rafforzamento degli invarianti a doppio controllo, controlli sull'esportazione delle prove e test di rifiuto.",
       "Profili di settore (banchina/profili/): redazione di percorsi pedonali TOML puliti per organizzazioni non profit, istruzione, MSB, banche, sanità, energia, amministrazione civile e militare.",
       "Strumenti SDK e flusso di lavoro: esportatori di esaminatori di sola lettura, adattatori di connettori consentiti e UX dell'operatore.",
       "Documentazione in linguaggio semplice: tradurre i criteri normativi in guide tecniche chiare e verificabili."
     ],
-    "contributeInviteCta": "Richiedi un invito pre-alpha",
+    "contributeInviteCta": "View on GitHub",
     "contributeBreakdownCta": "Leggi l'analisi tecnica completa",
     "contributeEcosystemCta": "Browse ecosystem listings",
     "securityHeading": "Segnalazione di sicurezza",
-    "securityBodyBeforeContact": "Segnala le vulnerabilità nel codice creato da Quay (quay/ o sito web/) in privato ai manutentori di Bitcoin Quay tramite la segnalazione privata delle vulnerabilità di GitHub o il nostro",
+    "securityBodyBeforeContact": "Report vulnerabilities in Quay-authored code (quay/, mint/, or website/) privately via GitHub private vulnerability reporting or our",
     "securityBodyAfterContact": "I bug di consenso, P2P o dei nodi nel BLVM upstream appartengono direttamente a",
     "securityCommonsLink": "Sicurezza dei beni comuni di Bitcoin",
     "faqHeading": "Domande sul progetto open source",
-    "faqIntro": "Come Bitcoin Quay rimane allineato con Bitcoin Commons e come i contributori Pre-Alpha possono essere coinvolti.",
+    "faqIntro": "How Bitcoin Quay stays aligned with upstream Bitcoin Commons and how to contribute on GitHub.",
     "breadcrumbCurrent": "Il progetto"
   },
   "breakdownPage": {
@@ -381,8 +381,8 @@ export const itDictionary: SiteDictionary = {
     "faqHeading": "Domande tecniche e di governance",
     "faqIntro": "Risposte dirette su come funziona nella pratica la suddivisione di Nodi, Profili e SDK.",
     "calloutTitle": "Vuoi contribuire a realizzarlo o testarlo nel tuo istituto?",
-    "calloutBody": "Unisciti all'elenco di inviti dei contributori Pre-Alpha o iscriviti per ricevere gli aggiornamenti sulle versioni di Credit Union e CDFI.",
-    "calloutInviteCta": "Richiedi l'invito a un collaboratore pre-alpha",
+    "calloutBody": "Contribute on GitHub or sign up for Credit Union and CDFI release updates.",
+    "calloutInviteCta": "View on GitHub",
     "calloutCuCta": "Aggiornamenti della versione esecutiva CU/CDFI",
     "calloutProjectCta": "Esplora il progetto",
     "breadcrumbCurrent": "Analisi completa",
@@ -411,7 +411,8 @@ export const itDictionary: SiteDictionary = {
     "breadcrumbCurrent": "Ecosystem",
     "emptyState": "No public listings yet — check back after Alpha.",
     "faqHeading": "Ecosystem & integration questions",
-    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead."
+    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead.",
+    "listingsEnglishOnly": "Directory entries below are in English; other site chrome is translated."
   },
   "contactPage": {
     "kicker": "Contatto",
@@ -420,9 +421,9 @@ export const itDictionary: SiteDictionary = {
     "cuCardTitle": "Dirigenti di Credit Union e CDFI",
     "cuCardBody": "Ricevi aggiornamenti sulla versione mentre testiamo e rafforziamo il nostro primo profilo istituzionale.",
     "cuCardCta": "Richiedi aggiornamenti sulla versione",
-    "contributorCardTitle": "Pre-Alpha contributors",
-    "contributorCardBody": "Richiedi un invito al repository pre-alpha prima dell'apertura dell'alpha pubblica.",
-    "contributorCardCta": "Richiedi l'invito a collaborare",
+    "contributorCardTitle": "Contributors",
+    "contributorCardBody": "Open pull requests on the public MIT repository or email if you want to discuss a control-design change before you start.",
+    "contributorCardCta": "View repository on GitHub",
     "generalCardTitle": "Briefing e domande generali",
     "generalCardBody": "Domande sulla nostra roadmap open source, sui passaggi incrociati del settore o sulla politica della fork.",
     "generalCardCta": "Invia un'e-mail alla squadra",
@@ -730,6 +731,11 @@ export const itDictionary: SiteDictionary = {
       "details": "Inizia con \"credit-union.toml\" e \"soc-crosswalk.toml\". Ciascun profilo definisce i connettori consentiti, le regole di mascheramento e i criteri del revisore."
     },
     {
+      "path": "mint/",
+      "role": "Enclosed lab mint (regtest/signet only)",
+      "details": "The only directory allowed to hold keys. Cashu CDK mint, vault gate, and lab scenarios. Configuration refuses mainnet."
+    },
+    {
       "path": "website/",
       "role": "Sito della missione pubblica (Next.js)",
       "details": "Questo sito (`bitcoinquay.com`). Statico, zero dati sui membri, zero credenziali."
@@ -774,7 +780,7 @@ export const itDictionary: SiteDictionary = {
       },
       {
         "question": "In che modo possono contribuire gli sviluppatori o i revisori della conformità in questo momento?",
-        "answer": "Durante la fase Pre-Alpha, la collaborazione attiva nel repository è solo su invito mentre i tester delle cooperative di credito in tempo reale rafforzano il primo profilo. I contributori possono inviare un'e-mail per richiedere un invito Pre-Alpha e l'intero progetto verrà aperto pubblicamente sotto la licenza MIT al momento del rilascio Alpha."
+        "answer": "Clone https://github.com/gilrobertsiii/Bitcoin_Quay (MIT license), read CONTRIBUTING.md, and open pull requests against main. Start with quay/ tests (`cargo test --manifest-path quay/Cargo.toml`) or docs. Credit-union profiles are still maturing with live testers—expect review on control-design changes."
       },
       {
         "question": "Dove dovrebbero essere segnalate le vulnerabilità della sicurezza?",

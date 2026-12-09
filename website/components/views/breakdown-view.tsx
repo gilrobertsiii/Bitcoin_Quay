@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { MailtoCta } from "@/components/mailto-cta";
-import { buildLocalizedMailtos, COMMONS_URL } from "@/lib/copy";
+import { buildLocalizedMailtos, COMMONS_URL, QUAY_REPO_URL } from "@/lib/copy";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { localizePath } from "@/lib/i18n/paths";
@@ -283,10 +283,14 @@ export function BreakdownView({ locale }: BreakdownViewProps) {
         <h2>{breakdownPage.calloutTitle}</h2>
         <p>{breakdownPage.calloutBody}</p>
         <div className="cta-row">
-          <MailtoCta
-            href={mailtos.contributeInvite}
-            label={breakdownPage.calloutInviteCta}
-          />
+          <a
+            className="action"
+            href={QUAY_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {breakdownPage.calloutInviteCta} ↗
+          </a>
           <MailtoCta
             href={mailtos.cuUpdates}
             label={breakdownPage.calloutCuCta}

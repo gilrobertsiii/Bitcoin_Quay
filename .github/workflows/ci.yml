@@ -54,6 +54,7 @@ jobs:
     name: Setup
     runs-on: [self-hosted, Linux, X64, builds]
     if: |
+      github.repository == 'BTCDecoded/blvm' &&
       (github.event_name != 'push' || github.event.head_commit == null ||
        (!contains(github.event.head_commit.message, '[skip ci]') &&
         !contains(github.event.head_commit.message, '[ci skip]') &&
@@ -1090,7 +1091,7 @@ jobs:
     name: Dispatch marketing site rebuilds
     needs: release
     runs-on: [self-hosted, Linux, X64, builds]
-    if: ${{ always() && needs.release.result == 'success' }}
+    if: ${{ github.repository == 'BTCDecoded/blvm' && always() && needs.release.result == 'success' }}
     steps:
       - name: repository_dispatch(blvm-release) → website, commons-website
         env:
@@ -1497,6 +1498,7 @@ jobs:
       contents: read
       packages: write
     if: |
+      github.repository == 'BTCDecoded/blvm' &&
       always() &&
       needs.setup.result == 'success' &&
       needs.nightly-release.result == 'success' &&
@@ -1563,6 +1565,7 @@ jobs:
     # Any successful `release` job (push, manual workflow_dispatch, etc.): publish image.
     # Do not gate on `github.event_name == 'push'` — that skipped GHCR on manual runs.
     if: |
+      github.repository == 'BTCDecoded/blvm' &&
       always() &&
       needs.setup.result == 'success' &&
       needs.release.result == 'success' &&

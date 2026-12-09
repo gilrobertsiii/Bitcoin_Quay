@@ -47,7 +47,9 @@ impl ChannelGate {
             };
         }
         if push_sat > 0 {
-            return ChannelFundingDecision::Accept;
+            return ChannelFundingDecision::Reject {
+                reason: "push funding requires a sanctions-vendor decision id".into(),
+            };
         }
         ChannelFundingDecision::Reject {
             reason: "channel open missing screening decision".into(),

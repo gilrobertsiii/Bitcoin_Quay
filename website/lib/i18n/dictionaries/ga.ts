@@ -23,7 +23,7 @@ export const gaDictionary: SiteDictionary = {
       "breakdown": "Briseadh síos",
       "contact": "Teagmháil"
     },
-    "footBrand": "Ceadúnas MIT. Forc comhlíonta neamhspleách BTCDecoded/blvm. Tá rochtain réamh-Alfa ranníocóra le cuireadh amháin; foinse oscailte poiblí ag Alfa.",
+    "footBrand": "MIT License. Independent compliance fork of BTCDecoded/blvm. Public on GitHub — contributions welcome.",
     "footNotice": "Dearadh rialaithe amháin. Tá Bitcoin Quay faoi fhorbairt ghníomhach, níl sé le haghaidh ball táirgeachta nó sonraí custaiméara, agus ní deimhniú SOC, PCI, NACHA, HIPAA, FERPA, FedRAMP nó CMMC é.",
     "footLinks": {
       "industries": "Tionscail",
@@ -102,7 +102,7 @@ export const gaDictionary: SiteDictionary = {
       "navLabel": "Tionscadal",
       "title": "An Tionscadal",
       "ogTitle": "Cén fáth go mbaineann ard-chomhlíonadh bogearraí Bitcoin sa oscailte",
-      "description": "Cén fáth ar cheart rialuithe Bitcoin rialáilte a bheith foinse oscailte, conas a rianaíonn stór Cé Bitcoin BTCDecoded/blvm faoin gceadúnas MIT, agus conas a bheith páirteach i Réamh-Alfa chun tosaigh ar Alfa poiblí.",
+      "description": "Why regulated Bitcoin controls should be open source, how the Bitcoin Quay repository tracks BTCDecoded/blvm under the MIT license, and how to contribute on GitHub.",
       "keywords": [
         "bogearraí comhlíonta foinse oscailte",
         "Rust Bitcoin gcliathbhosca comhlíonta",
@@ -158,12 +158,12 @@ export const gaDictionary: SiteDictionary = {
       "path": "/contact",
       "navLabel": "Teagmháil",
       "title": "Teagmháil",
-      "ogTitle": "Déan teagmháil le Bitcoin Quay - nuashonruithe CU/CDFI agus cuirí Réamh-Alfa",
-      "description": "Déan Cé Bitcoin trí ríomhphost le haghaidh nuashonruithe scaoileadh Comhar Creidmheasa agus CDFI, cuirí ranníocóirí Réamh-Alfa, nó mionteagasc institiúideach. Níl aon stóras foirme nó sonraí ball ann.",
+      "ogTitle": "Contact Bitcoin Quay — CU/CDFI updates and GitHub contributions",
+      "description": "Reach Bitcoin Quay by email for Credit Union and CDFI release updates or institutional briefings. Open-source contributions happen on GitHub. No form storage or member data.",
       "keywords": [
         "Nuashonruithe scaoileadh Bitcoin Comhar Creidmheasa",
         "Nuashonruithe píolótach CFI Bitcoin",
-        "Cuireadh ó ranníocóir Quay Bitcoin",
+        "Bitcoin Quay GitHub contribute",
         "faisnéisiú Bitcoin institiúideach",
         "Teagmháil Bitcoin Quay"
       ],
@@ -246,9 +246,9 @@ export const gaDictionary: SiteDictionary = {
     },
     "contribute": {
       "kicker": "Bí ar an Cúis",
-      "heading": "Cuireadh-amháin i Réamh-Alfa. Foinse oscailte poiblí ag Alfa.",
-      "body": "Is misean foinse oscailte é Bitcoin Quay, ní tosaithe dúnta. Le linn Réamh-Alfa táimid ag coinneáil rochtain ranníocóra ghníomhach le cuireadh amháin agus muid ag glasáil síos an chéad phróifíl rialaithe comhar creidmheasa le tástálaithe beo. Ar ár scaoileadh Alfa, osclaíonn an tionscadal iomlán go poiblí faoi cheadúnas MIT do dhuine ar bith a iniúchadh, forc, agus tógáil air.",
-      "ctaInviteLabel": "Iarr cuireadh Réamh-Alfa",
+      "heading": "Public MIT repository. Contributions welcome.",
+      "body": "Bitcoin Quay is an open-source mission under the MIT license. The full tree—including the Quay compliance crate, the enclosed lab mint, and this site—is on GitHub. Credit-union profiles are still hardening with live testers; read CONTRIBUTING.md before you open a pull request.",
+      "ctaInviteLabel": "View on GitHub",
       "ctaProjectLabel": "Féach ar conas a eagraítear an tionscadal"
     }
   },
@@ -296,24 +296,24 @@ export const gaDictionary: SiteDictionary = {
     "tableDetails": "Cad a chónaíonn ann",
     "upstreamNote": "Riail in aghaidh an tsrutha: Cumascann Quay clibeanna scaoilte BLVM in aghaidh an tsrutha agus sáraíonn sé cosán áitiúil ionas go dtógann cliathbhoscaí go glan ó cliathbhoscaí.io. Ní bhrúimid an forc cód ar ais go dtí cianrialtáin BTCDecoded.",
     "contributeKicker": "Rochtain Ranníocóra",
-    "contributeTitle": "Cuireadh-amháin i Réamh-Alfa. Foinse oscailte poiblí ag Alfa.",
-    "contributeBody": "Faoi láthair táimid ag obair i Réamh-Alfa le cuireadh amháin agus déanann tástálaithe comhar creidmheasa beo athbhreithniú ar an gcéad phróifíl. Ag scaoileadh Alfa, osclaíonn an tionscadal iomlán le haghaidh ranníocaíochtaí poiblí MIT.",
-    "contributeAreasHeading": "Na chéad réimsí maithe nuair a osclaíonn Alfa (nó le linn Réamh-Alfa)",
+    "contributeTitle": "Public MIT repository. Contributions welcome.",
+    "contributeBody": "The full Bitcoin Quay tree is on GitHub under the MIT license. Live credit union testers are still hardening the first profile—read CONTRIBUTING.md and run quay/ tests before opening a pull request.",
+    "contributeAreasHeading": "Good first contribution areas",
     "contributeAreas": [
       "Eithne meirge & tástálacha (cé/): athróga dé-rialaithe a neartú, seiceálacha onnmhairithe fianaise, agus tástálacha diúltaithe.",
       "Próifílí tionscail (cé/próifílí/): crosbhealaí glan TOML a dhréachtú le haghaidh Neamhbhrabúis, Oideachas, MSB, Baincéireacht, Cúram Sláinte, Fuinneamh, Rialtas Sibhialta, agus Míleata.",
       "Uirlisí SDK & sreabhadh oibre: onnmhaireoirí scrúdaitheora inléite amháin, oiriúntóirí cónascaire ceadaithe, agus oibreoir UX.",
       "Doiciméadú teanga shimplí: critéir rialála a aistriú go treoracha innealtóireachta soiléire intástáilte."
     ],
-    "contributeInviteCta": "Iarr cuireadh Réamh-Alfa",
+    "contributeInviteCta": "View on GitHub",
     "contributeBreakdownCta": "Léigh an miondealú teicniúil iomlán",
     "contributeEcosystemCta": "Browse ecosystem listings",
     "securityHeading": "Tuairisciú slándála",
-    "securityBodyBeforeContact": "Déan leochaileachtaí i gcód Quay-údar (cé/ nó suíomh Gréasáin/) a thuairisciú go príobháideach do lucht cothabhála Ché Bitcoin trí thuairisciú leochaileachta príobháideach GitHub nó ár",
+    "securityBodyBeforeContact": "Report vulnerabilities in Quay-authored code (quay/, mint/, or website/) privately via GitHub private vulnerability reporting or our",
     "securityBodyAfterContact": "Baineann comhdhearcadh, P2P, nó fabhtanna nód i BLVM in aghaidh an tsrutha go díreach leis",
     "securityCommonsLink": "Slándáil Commons Bitcoin",
     "faqHeading": "Ceisteanna faoin tionscadal foinse oscailte",
-    "faqIntro": "Mar a fhanann Cé Bitcoin ailínithe le Bitcoin Commons in aghaidh an tsrutha agus conas is féidir le ranníocóirí Réamh-Alfa a bheith páirteach.",
+    "faqIntro": "How Bitcoin Quay stays aligned with upstream Bitcoin Commons and how to contribute on GitHub.",
     "breadcrumbCurrent": "An Tionscadal"
   },
   "breakdownPage": {
@@ -381,8 +381,8 @@ export const gaDictionary: SiteDictionary = {
     "faqHeading": "Ceisteanna teicniúla agus rialachais",
     "faqIntro": "Freagraí díreacha ar conas a oibríonn scoilt Nód, Próifílí agus SDK go praiticiúil.",
     "calloutTitle": "An bhfuil fonn ort cuidiú leis seo a thógáil - nó é a thástáil ag d'institiúid?",
-    "calloutBody": "Glac páirt sa liosta cuireadh do ranníocóirí Réamh-Alfa nó cláraigh le haghaidh nuashonruithe scaoileadh Comhar Creidmheasa agus CFI.",
-    "calloutInviteCta": "Iarr cuireadh ó ranníocóir Réamh-Alfa",
+    "calloutBody": "Contribute on GitHub or sign up for Credit Union and CDFI release updates.",
+    "calloutInviteCta": "View on GitHub",
     "calloutCuCta": "CU / CFI nuashonruithe scaoileadh feidhmeannaigh",
     "calloutProjectCta": "Déan iniúchadh ar an tionscadal",
     "breadcrumbCurrent": "Miondealú Iomlán",
@@ -411,7 +411,8 @@ export const gaDictionary: SiteDictionary = {
     "breadcrumbCurrent": "Ecosystem",
     "emptyState": "No public listings yet — check back after Alpha.",
     "faqHeading": "Ecosystem & integration questions",
-    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead."
+    "faqIntro": "How the public directory relates to profile allowlists and the Galoy core-query information-sharing beachhead.",
+    "listingsEnglishOnly": "Directory entries below are in English; other site chrome is translated."
   },
   "contactPage": {
     "kicker": "Teagmháil",
@@ -420,9 +421,9 @@ export const gaDictionary: SiteDictionary = {
     "cuCardTitle": "Feidhmeannaigh Chomhar Creidmheasa & CFI",
     "cuCardBody": "Faigh nuashonruithe scaoileadh agus muid ag tástáil agus ag cruas ár gcéad phróifíl institiúideach.",
     "cuCardCta": "Iarr nuashonruithe scaoileadh",
-    "contributorCardTitle": "Ranníocóirí Réamh-Alfa",
-    "contributorCardBody": "Iarr cuireadh chuig an stór réamh-alfa sula n-osclaíonn Alfa poiblí.",
-    "contributorCardCta": "Iarr cuireadh ón ranníocóir",
+    "contributorCardTitle": "Contributors",
+    "contributorCardBody": "Open pull requests on the public MIT repository or email if you want to discuss a control-design change before you start.",
+    "contributorCardCta": "View repository on GitHub",
     "generalCardTitle": "Mionteagasc & ceisteanna ginearálta",
     "generalCardBody": "Ceisteanna faoinár treochlár foinse oscailte, faoi chrosbhealaí an tionscail, nó faoin mbeartas forc.",
     "generalCardCta": "Seol ríomhphost chuig an bhfoireann",
@@ -730,6 +731,11 @@ export const gaDictionary: SiteDictionary = {
       "details": "Tosaíonn sé le `credit-union.toml` agus `soc-crosswalk.toml`. Sainmhíníonn gach próifíl nascóirí ceadaithe, rialacha cumhdaigh, agus critéir iniúchóra."
     },
     {
+      "path": "mint/",
+      "role": "Enclosed lab mint (regtest/signet only)",
+      "details": "The only directory allowed to hold keys. Cashu CDK mint, vault gate, and lab scenarios. Configuration refuses mainnet."
+    },
+    {
       "path": "website/",
       "role": "Suíomh misin poiblí (Next.js)",
       "details": "An suíomh seo (`bitcoinquay.com`). Statach-chairdiúil, náid sonraí ball, nialas dintiúir."
@@ -774,7 +780,7 @@ export const gaDictionary: SiteDictionary = {
       },
       {
         "question": "Conas is féidir le forbróirí nó le hathbhreithneoirí comhlíonta rannchuidiú faoi láthair?",
-        "answer": "Le linn Réamh-Alfa, ní gá ach cuireadh a thabhairt do chomhoibriú gníomhach stórtha agus cruaíonn tástálaithe beo comhar creidmheasa an chéad phróifíl. Is féidir le rannchuiditheoirí ríomhphost a sheoladh chun cuireadh Réamh-Alfa a iarraidh, agus osclaíonn an tionscadal iomlán go poiblí faoi cheadúnas MIT ar scaoileadh Alfa."
+        "answer": "Clone https://github.com/gilrobertsiii/Bitcoin_Quay (MIT license), read CONTRIBUTING.md, and open pull requests against main. Start with quay/ tests (`cargo test --manifest-path quay/Cargo.toml`) or docs. Credit-union profiles are still maturing with live testers—expect review on control-design changes."
       },
       {
         "question": "Cá háit ar cheart leochaileachtaí slándála a thuairisciú?",

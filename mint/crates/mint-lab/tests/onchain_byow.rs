@@ -26,7 +26,8 @@ fn onchain_credit_requires_sanctions_vendor_id() {
     };
     assert!(gate.allow_credit(&credit.paying_vins, None).is_err());
     assert!(
-        gate.allow_credit(&credit.paying_vins, Some("vd-onchain-1"))
+        !gate
+            .allow_credit(&credit.paying_vins, Some("vd-onchain-1"))
             .expect("screened")
             .allowed
     );

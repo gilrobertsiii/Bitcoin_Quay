@@ -233,6 +233,7 @@ export type SiteDictionary = {
     emptyState: string;
     faqHeading: string;
     faqIntro: string;
+    listingsEnglishOnly?: string;
   };
   breakdownPage: {
     kicker: string;

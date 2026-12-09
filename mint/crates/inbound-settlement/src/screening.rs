@@ -27,7 +27,9 @@ impl UtxoVetoGate {
         };
         Ok(ScreeningDecision {
             vendor_decision_id: id.to_string(),
-            allowed: true,
+            // Lab stub: record the id but refuse credit until a sanctions vendor
+            // integration clears the UTXO set.
+            allowed: false,
         })
     }
 }

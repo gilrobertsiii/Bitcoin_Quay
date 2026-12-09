@@ -45,6 +45,9 @@ export function EcosystemView({ locale }: EcosystemViewProps) {
         <h2>{ecosystemPage.catalogHeading}</h2>
         <p className="section-intro">{ecosystemPage.catalogIntro}</p>
         <p className="muted-note">{ecosystemPage.allowlistNote}</p>
+        {locale !== "en" && ecosystemPage.listingsEnglishOnly ? (
+          <p className="notice">{ecosystemPage.listingsEnglishOnly}</p>
+        ) : null}
 
         {listings.length === 0 ? (
           <p>{ecosystemPage.emptyState}</p>
