@@ -119,9 +119,9 @@ export const deDictionary: SiteDictionary = {
       "key": "ecosystem",
       "path": "/ecosystem",
       "navLabel": "Ecosystem",
-      "title": "Ecosystem & core-query partners",
-      "ogTitle": "Discovery directory & core-query producers",
-      "description": "Curated directory of third-party tools and named core-query totals producers (including Galoy for the information-sharing beachhead). Discovery only — not the TOML integration allowlist or an endorsement.",
+      "title": "Ecosystem discovery directory",
+      "ogTitle": "Control-design lanes & core-query producers",
+      "description": "Curated directory grouped by control-design lanes — third-party tools and named core-query totals producers (including Galoy for the information-sharing beachhead). Discovery only — not the TOML integration allowlist or an endorsement.",
       "keywords": [
         "Bitcoin Quay ecosystem",
         "core-query connector",
@@ -393,7 +393,7 @@ export const deDictionary: SiteDictionary = {
   "ecosystemPage": {
     "kicker": "Ecosystem",
     "title": "Projects that moor beside Quay.",
-    "lede": "A small, curated catalog of separate open-source tools and sites — each with its own repo, license, and release cadence. These listings help builders discover fit; they are not endorsements, warranties, or exam evidence.",
+    "lede": "This catalog is control design. Cards sit in control-design lanes instead of one undivided directory.",
     "catalogHeading": "Directory",
     "catalogIntro": "Want your repo listed? Open a pull request on the Bitcoin Quay website with a row in lib/ecosystem-listings.ts — include GitHub URL, license, status, and a one-line Quay fit statement.",
     "allowlistNote": "Separate from quay/profiles integration allowlists: a listing here does not authorize a connector in your node profile.",

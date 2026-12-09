@@ -11,7 +11,10 @@ import {
   UPSTREAM_REPO_URL,
   absoluteUrl,
 } from "@/lib/copy";
-import { ECOSYSTEM_LISTINGS } from "@/lib/ecosystem-listings";
+import {
+  ECOSYSTEM_LISTINGS,
+  groupEcosystemListings,
+} from "@/lib/ecosystem-listings";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_LIST } from "@/lib/i18n/locales";
@@ -151,7 +154,7 @@ ${frameworks}
     .map((g) => `- **${g.term}**: ${g.definition}`)
     .join("\n");
 
-  const ecosystemListings = ECOSYSTEM_LISTINGS.map((listing) => {
+  const formatListing = (listing: (typeof ECOSYSTEM_LISTINGS)[number]) => {
     const urls = [
       listing.githubUrl ? `GitHub: ${listing.githubUrl}` : null,
       listing.websiteUrl ? `Website: ${listing.websiteUrl}` : null,
@@ -165,7 +168,18 @@ ${frameworks}
 - Fit: ${listing.quayFit}
 ${listing.note ? `- Note: ${listing.note}` : ""}
 ${urls ? `- Links: ${urls}` : ""}`;
-  }).join("\n\n");
+  };
+
+  const ecosystemListings = groupEcosystemListings(ECOSYSTEM_LISTINGS)
+    .map(
+      (lane) =>
+        `## ${lane.category.heading}
+
+${lane.category.note}
+
+${lane.listings.map(formatListing).join("\n\n")}`,
+    )
+    .join("\n\n");
 
   const allFaqs = [
     ...dict.faqs.industries,

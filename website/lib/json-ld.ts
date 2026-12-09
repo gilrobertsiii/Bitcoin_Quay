@@ -9,7 +9,10 @@ import {
   UPSTREAM_REPO_URL,
   absoluteUrl,
 } from "@/lib/copy";
-import { ECOSYSTEM_LISTINGS } from "@/lib/ecosystem-listings";
+import {
+  ECOSYSTEM_LISTINGS,
+  ecosystemListingsInLaneOrder,
+} from "@/lib/ecosystem-listings";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import {
@@ -343,7 +346,7 @@ function ecosystemItemListNode(id: string): JsonLdNode {
     name: "Bitcoin Quay ecosystem directory listings",
     numberOfItems: ECOSYSTEM_LISTINGS.length,
     itemListOrder: "https://schema.org/ItemListUnordered",
-    itemListElement: ECOSYSTEM_LISTINGS.map((listing, index) => ({
+    itemListElement: ecosystemListingsInLaneOrder().map((listing, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: listing.name,

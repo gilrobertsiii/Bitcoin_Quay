@@ -4,11 +4,27 @@ export type EcosystemListingStatus =
   | "evaluation"
   | "production";
 
+export type EcosystemCategoryId =
+  | "mint-and-core"
+  | "member-wallets"
+  | "settlement-desks"
+  | "treasury-vaults"
+  | "intelligence"
+  | "node-and-mining"
+  | "sidechain-beachheads";
+
+export type EcosystemCategory = {
+  id: EcosystemCategoryId;
+  heading: string;
+  note: string;
+};
+
 export type EcosystemListing = {
   id: string;
   name: string;
   tagline: string;
   status: EcosystemListingStatus;
+  category: EcosystemCategoryId;
   githubUrl?: string;
   websiteUrl?: string;
   docsUrl?: string;
@@ -17,10 +33,50 @@ export type EcosystemListing = {
   note?: string;
 };
 
+/** Control-design lanes in scan order (headings are English-only, like listing copy). */
+export const ECOSYSTEM_CATEGORIES: readonly EcosystemCategory[] = [
+  {
+    id: "mint-and-core",
+    heading: "Mint and core",
+    note: "Where the books live. Settlement is still a door on that same desk.",
+  },
+  {
+    id: "member-wallets",
+    heading: "Member wallets",
+    note: "Bring-your-own Lightning, a CU-shipped app, or on-chain inbound.",
+  },
+  {
+    id: "settlement-desks",
+    heading: "Settlement desks",
+    note: "Who issues the receive invoice. Credit is from the member wallet that pays it.",
+  },
+  {
+    id: "treasury-vaults",
+    heading: "Treasury vaults",
+    note: "For institutional reserve. Not member wallets. Not Lightning inbound.",
+  },
+  {
+    id: "intelligence",
+    heading: "Intelligence",
+    note: "Watch-only. Not till, vault, or mining scripts on this overlay.",
+  },
+  {
+    id: "node-and-mining",
+    heading: "Node and mining",
+    note: "Commons policy and desk-scale mining literacy.",
+  },
+  {
+    id: "sidechain-beachheads",
+    heading: "Sidechain beachheads",
+    note: "Refuse-all doors until a later inbound spec. Never mixed into sat.",
+  },
+] as const;
+
 /** Curated repos and sites that interoperate with Quay — not the integration allowlist. */
 export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   {
     id: "quay-enclosed-mint",
+    category: "mint-and-core",
     name: "Enclosed Mint Sidecar",
     tagline:
       "Desk-only Cashu mint (CDK) as an institutional position ledger behind enclosure gates to Lightning, on-chain, and vault doors — members see balances only in core banking. Lab software on regtest/signet.",
@@ -36,6 +92,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "galoy",
+    category: "mint-and-core",
     name: "Galoy",
     tagline:
       "Software-native banking core and public stack (Cala, Bria, and related repos). Bitcoin Quay's information-sharing beachhead uses the shipped `core-query` connector with Galoy as a preferred totals producer — not a Lightning rail, not custody, not ACH.",
@@ -52,6 +109,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "zeus-ln",
+    category: "member-wallets",
     name: "ZEUS Wallet",
     tagline:
       "Open-source self-custodial Bitcoin and Lightning wallet. First reserved bring-your-own name (`zeus-ln`) for members who already hold a wallet — attaches to the mint Lightning door over BOLT11, not the Cashu API. The credit union member app shows only the core rail balance.",
@@ -68,6 +126,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "blixt-ln",
+    category: "member-wallets",
     name: "Blixt Wallet",
     tagline:
       "Self-custodial Lightning wallet with embedded LND and Neutrino. Reserved BYO name (`blixt-ln`) — same mint BOLT11 as other cards, separate allowlist toggle. No NWC.",
@@ -84,6 +143,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "alby",
+    category: "member-wallets",
     name: "Alby Hub",
     tagline:
       "Self-custodial Lightning hub for members who run Alby. Reserved name (`alby`) for the same enclosed mint BOLT11 receive path.",
@@ -98,22 +158,8 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "A listing here does not authorize the connector. Shipped profiles do not list `alby`.",
   },
   {
-    id: "eclair-mobile",
-    name: "Eclair Mobile",
-    tagline:
-      "ACINQ self-custodial Android Lightning node. Reserved sunset catalog row (`eclair-mobile`) — BOLT11 only, no LNURL.",
-    status: "pre-alpha",
-    githubUrl: "https://github.com/ACINQ/eclair-mobile",
-    docsUrl:
-      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
-    license: "Apache-2.0",
-    quayFit:
-      "Future connector for legacy members; raw invoice pay only. Repository archived — catalog for support, not growth.",
-    note:
-      "End-of-life wallet. A listing does not authorize the connector. Shipped profiles do not list `eclair-mobile`.",
-  },
-  {
     id: "phoenix",
+    category: "member-wallets",
     name: "Phoenix",
     tagline:
       "ACINQ self-custodial lightning-kmp wallet. Reserved BYO name (`phoenix`) — not phoenixd server HTTP.",
@@ -129,7 +175,39 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "phoenixd is settlement-adjacent, not this card. Shipped profiles do not list `phoenix`.",
   },
   {
+    id: "eclair-mobile",
+    category: "member-wallets",
+    name: "Eclair Mobile",
+    tagline:
+      "ACINQ self-custodial Android Lightning node. Reserved sunset catalog row (`eclair-mobile`) — BOLT11 only, no LNURL.",
+    status: "pre-alpha",
+    githubUrl: "https://github.com/ACINQ/eclair-mobile",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
+    license: "Apache-2.0",
+    quayFit:
+      "Future connector for legacy members; raw invoice pay only. Repository archived — catalog for support, not growth.",
+    note:
+      "End-of-life wallet. A listing does not authorize the connector. Shipped profiles do not list `eclair-mobile`.",
+  },
+  {
+    id: "nwc-lightning",
+    category: "member-wallets",
+    name: "Wallet not listed? (NWC)",
+    tagline:
+      "NIP-47 Lightning pay for wallets without a catalog card. Reserved toggle (`nwc-lightning`) — never a silent fallback.",
+    status: "pre-alpha",
+    websiteUrl: "https://docs.nwc.dev",
+    docsUrl: "https://nips.nostr.com/47",
+    license: "Public domain (NIP-47)",
+    quayFit:
+      "Future connector: member-side `pay_invoice` of the mint BOLT11. Quay must not store NWC connection strings.",
+    note:
+      "Not authorization. Listed cards like `zeus-ln` do not fall back to NWC. Shipped profiles do not list `nwc-lightning`.",
+  },
+  {
     id: "breez-sdk",
+    category: "member-wallets",
     name: "Breez SDK (Spark)",
     tagline:
       "Integrator SDK for a CU-controlled member app. Reserved name (`breez-sdk`) — Spark path, not Greenlight or Liquid mix-in.",
@@ -145,36 +223,8 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "Liquid / sidechain inbound uses `liquid-beachhead`, not `sat`. Shipped profiles do not list `breez-sdk`.",
   },
   {
-    id: "nwc-lightning",
-    name: "Wallet not listed? (NWC)",
-    tagline:
-      "NIP-47 Lightning pay for wallets without a catalog card. Reserved toggle (`nwc-lightning`) — never a silent fallback.",
-    status: "pre-alpha",
-    websiteUrl: "https://docs.nwc.dev",
-    docsUrl: "https://nips.nostr.com/47",
-    license: "Public domain (NIP-47)",
-    quayFit:
-      "Future connector: member-side `pay_invoice` of the mint BOLT11. Quay must not store NWC connection strings.",
-    note:
-      "Not authorization. Listed cards like `zeus-ln` do not fall back to NWC. Shipped profiles do not list `nwc-lightning`.",
-  },
-  {
-    id: "lnurl-gateway",
-    name: "LNURL gateway",
-    tagline:
-      "Optional LUD-06 / Lightning Address locator in front of the same mint invoice. Reserved protocol glue (`lnurl-gateway`).",
-    status: "pre-alpha",
-    githubUrl: "https://github.com/lnurl/luds",
-    docsUrl:
-      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
-    license: "Community specs (LUDs)",
-    quayFit:
-      "Future sidecar: unique callback per core operation id (`minSendable == maxSendable`). Eclair Mobile still uses raw BOLT11.",
-    note:
-      "Not a wallet. A listing does not authorize the connector.",
-  },
-  {
     id: "seedsigner",
+    category: "member-wallets",
     name: "SeedSigner",
     tagline:
       "Airgapped PSBT signer for member on-chain pays into settlement. Reserved on-chain BYO flavor (`seedsigner`).",
@@ -191,6 +241,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "address-watch",
+    category: "member-wallets",
     name: "Address watch",
     tagline:
       "Read-only catch-all for paper wallets and non-catalog on-chain sends. Reserved id (`address-watch`).",
@@ -205,6 +256,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "settlement-mint",
+    category: "settlement-desks",
     name: "Settlement: enclosed mint",
     tagline:
       "Catalog name for the default Lightning inbound role — existing `ldk-lightning` / `cdk-mint` doors.",
@@ -220,6 +272,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "settlement-btcpay",
+    category: "settlement-desks",
     name: "Settlement: BTCPay Server",
     tagline:
       "Greenfield store invoices as an alternate settlement plugin (`settlement-btcpay`).",
@@ -235,6 +288,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "settlement-lnd",
+    category: "settlement-desks",
     name: "Settlement: LND",
     tagline:
       "Credit-union-operated LND node as inbound settlement (`settlement-lnd`).",
@@ -249,6 +303,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "settlement-cln",
+    category: "settlement-desks",
     name: "Settlement: Core Lightning",
     tagline:
       "Credit-union-operated Core Lightning node (`settlement-cln`).",
@@ -262,6 +317,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "settlement-galoy",
+    category: "settlement-desks",
     name: "Settlement: Galoy",
     tagline:
       "Reserved Galoy BOLT11 receive plugin (`settlement-galoy`) — distinct from `core-query` totals beachhead.",
@@ -276,50 +332,24 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "Does not add a connector to shipped profiles. Not the same as listing Galoy for `core-query`.",
   },
   {
-    id: "psbt-multisig",
-    name: "PSBT multisig coordinators",
+    id: "lnurl-gateway",
+    category: "settlement-desks",
+    name: "LNURL gateway",
     tagline:
-      "Sparrow / Specter treasury PSBT flow through `vault-gate`. Reserved vault id (`psbt-multisig`).",
+      "Optional LUD-06 / Lightning Address locator in front of the same mint invoice. Reserved protocol glue (`lnurl-gateway`).",
     status: "pre-alpha",
-    websiteUrl: "https://sparrowwallet.com/docs",
+    githubUrl: "https://github.com/lnurl/luds",
     docsUrl:
       "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
-    license: "Coordinator apps (varies)",
+    license: "Community specs (LUDs)",
     quayFit:
-      "Future `FUTURE_VAULTS` entry — named destinations only, no embedded Sparrow GUI.",
-    note: "Shipped profiles do not list `psbt-multisig`.",
-  },
-  {
-    id: "liquid-beachhead",
-    name: "Liquid beachhead",
-    tagline:
-      "Read-only Liquid L-BTC mint door stub (`liquid-beachhead`). Alpha `liquid`, unit `lbtc` — never `sat`.",
-    status: "pre-alpha",
-    websiteUrl: "https://docs.liquid.net",
-    docsUrl:
-      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
-    license: "Elements / Liquid ecosystem",
-    quayFit:
-      "Sidechain beachhead behind refuse-all alpha door; do not mix L-BTC into core rail balance as sats.",
+      "Future sidecar: unique callback per core operation id (`minSendable == maxSendable`). Eclair Mobile still uses raw BOLT11.",
     note:
-      "A listing does not authorize the connector. Shipped profiles do not list `liquid-beachhead`.",
-  },
-  {
-    id: "ark-beachhead",
-    name: "Ark beachhead",
-    tagline:
-      "Read-only Ark VTXO door stub (`ark-beachhead`). Alpha `ark`, unit `vtxo` — not mixable Bitcoin inbound.",
-    status: "pre-alpha",
-    docsUrl:
-      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
-    license: "Ark ecosystem (varies)",
-    quayFit:
-      "Catalog reserve for a later inbound spec; refuse-all door until contract is implemented.",
-    note:
-      "Does not credit `sat`. Shipped profiles do not list `ark-beachhead`.",
+      "Not a wallet. A listing does not authorize the connector.",
   },
   {
     id: "pqsb-vault",
+    category: "treasury-vaults",
     name: "Espresso PQSB",
     tagline:
       "Open-source one-time SegWit P2WSH locks from Espresso Systems. First reserved future vault (`pqsb-vault`) for institutional reserve — not a member wallet, not Lightning, not PQSB-legacy. Unaudited research.",
@@ -335,7 +365,23 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
       "A listing here does not authorize the connector. Quay does not vendor the solver or plaintext lock files. This is not a quantum attestation. Lab mint remains on regtest/signet.",
   },
   {
+    id: "psbt-multisig",
+    category: "treasury-vaults",
+    name: "PSBT multisig coordinators",
+    tagline:
+      "Sparrow / Specter treasury PSBT flow through `vault-gate`. Reserved vault id (`psbt-multisig`).",
+    status: "pre-alpha",
+    websiteUrl: "https://sparrowwallet.com/docs",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
+    license: "Coordinator apps (varies)",
+    quayFit:
+      "Future `FUTURE_VAULTS` entry — named destinations only, no embedded Sparrow GUI.",
+    note: "Shipped profiles do not list `psbt-multisig`.",
+  },
+  {
     id: "mempool-overlay",
+    category: "intelligence",
     name: "Mempool overlay",
     tagline:
       "Separate Quay addition: a shared intelligence mempool other tasks can attach to, plus a mint-desk explorer that is not general employee access. Not a mint product, not a broadcast path, not public mempool.space.",
@@ -351,6 +397,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "mempool-space",
+    category: "intelligence",
     name: "Mempool (self-hosted explorer)",
     tagline:
       "Open-source Bitcoin explorer and mempool visualizer. First reserved intelligence mempool (`mempool-space`): a private instance other tasks — Anti-Fraud Circle first — can attach to. Not the mint desk explorer, not public mempool.space, not a wallet, not a broadcast path.",
@@ -367,6 +414,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "anti-fraud-circle",
+    category: "intelligence",
     name: "Anti-Fraud Circle",
     tagline:
       "Opt-in coordination when registered coins are swept — separate processes, Core-compatible RPC, evidence exports. Not insurance.",
@@ -382,6 +430,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "blvm-selective-sync",
+    category: "node-and-mining",
     name: "BLVM Selective Sync",
     tagline:
       "Commons module: registry-driven policy for IBD witness/OP_RETURN strip, P2P serve denylists, and on-demand GetData — payloads you flag are not kept on disk.",
@@ -396,6 +445,7 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
   },
   {
     id: "mining-harbor",
+    category: "node-and-mining",
     name: "Mining harbor",
     tagline:
       "Quay overlay for desk-scale mining literacy: dual-controlled enrollments for Bitaxe-class hardware, Commons Pool membership, DATUM interop, and hosted-vendor linkage — with per-network device caps and coinbase sink pointers. Not a pool, not key custody, not hashrate for sale.",
@@ -409,4 +459,51 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
     note:
       "Credit-union profile defaults to zero mainnet Bitaxe devices; signet Commons Pool membership is the primary lab path today.",
   },
+  {
+    id: "liquid-beachhead",
+    category: "sidechain-beachheads",
+    name: "Liquid beachhead",
+    tagline:
+      "Read-only Liquid L-BTC mint door stub (`liquid-beachhead`). Alpha `liquid`, unit `lbtc` — never `sat`.",
+    status: "pre-alpha",
+    websiteUrl: "https://docs.liquid.net",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
+    license: "Elements / Liquid ecosystem",
+    quayFit:
+      "Sidechain beachhead behind refuse-all alpha door; do not mix L-BTC into core rail balance as sats.",
+    note:
+      "A listing does not authorize the connector. Shipped profiles do not list `liquid-beachhead`.",
+  },
+  {
+    id: "ark-beachhead",
+    category: "sidechain-beachheads",
+    name: "Ark beachhead",
+    tagline:
+      "Read-only Ark VTXO door stub (`ark-beachhead`). Alpha `ark`, unit `vtxo` — not mixable Bitcoin inbound.",
+    status: "pre-alpha",
+    docsUrl:
+      "https://github.com/gilrobertsiii/Bitcoin_Quay/blob/main/quay/CONNECTORS.md",
+    license: "Ark ecosystem (varies)",
+    quayFit:
+      "Catalog reserve for a later inbound spec; refuse-all door until contract is implemented.",
+    note:
+      "Does not credit `sat`. Shipped profiles do not list `ark-beachhead`.",
+  },
 ] as const;
+
+export function groupEcosystemListings(
+  listings: readonly EcosystemListing[],
+): { category: EcosystemCategory; listings: EcosystemListing[] }[] {
+  return ECOSYSTEM_CATEGORIES.map((category) => ({
+    category,
+    listings: listings.filter((listing) => listing.category === category.id),
+  })).filter((group) => group.listings.length > 0);
+}
+
+/** Flat catalog order: lane scan order, then row order within each lane. */
+export function ecosystemListingsInLaneOrder(
+  listings: readonly EcosystemListing[] = ECOSYSTEM_LISTINGS,
+): EcosystemListing[] {
+  return groupEcosystemListings(listings).flatMap((group) => group.listings);
+}
